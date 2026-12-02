@@ -1,0 +1,62 @@
+# Tensei
+
+The Daikenja way of working, for every Claude Code session on your computer,
+as a plugin.
+
+Answers lead with the finding, push back on a wrong premise and say how sure
+they are. Design advice lists every option, ranked, and a lasting design is
+reviewed before you see it. Every message makes sense to someone who saw
+none of the earlier ones. Nothing others can see goes out without your yes.
+
+Tensei ships as an **output style that switches itself on while the plugin is
+enabled**. Its text goes with every request and updates with the plugin:
+there is no copied file to keep current.
+
+## Install
+
+Tensei is published through the `by-carlos/claude-plugins` catalog. Once it
+is listed there, add the catalog and install `tensei` from it, then
+start a new session.
+
+**If you used `/daikenja:tensei` before**, remove the old copy so the rules
+do not load twice: run `/tensei:uninstall-legacy`. It backs up
+everything first. See [`docs/upgrading.md`](docs/upgrading.md).
+
+## What is in it
+
+| Part | What it does |
+|---|---|
+| `output-styles/tensei.md` | The rule text, forced on while the plugin is enabled. |
+| `skills/plan-review-lenses/` | Lets the rule text read the design-review lenses from wherever the plugin is installed. |
+| `references/plan-review-lenses.md` | The lenses, a byte-identical copy from `by-carlos/plan-staged-rollout`. |
+| `skills/uninstall-legacy/` | `/tensei:uninstall-legacy`: removes the old copy-based install. |
+
+## Limits worth knowing
+
+- **One output style at a time.** While this plugin is enabled, its style
+  overrides the one you picked in settings.
+- **Subagents do not get it.** Output styles apply to the main conversation
+  (and to a fork); other subagents run their own system prompt.
+- **`claude -p`**: the Claude Code docs do not say whether a forced plugin
+  style applies in non-interactive runs. The tests recorded for the first
+  release say what was observed.
+
+Your own `CLAUDE.md` still wins wherever the two differ.
+
+## Read more
+
+- [The guide](docs/guide.md): what changes, side by side, and every rule in
+  plain words.
+- [`CHANGELOG.md`](CHANGELOG.md) and [`docs/upgrading.md`](docs/upgrading.md).
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) to change it.
+
+## History
+
+This repository was split out of
+[`by-carlos/daikenja`](https://github.com/by-carlos/daikenja) with the
+history of the Tensei files kept. Commit messages were not rewritten, so a
+`#N` in a commit from before the split means `by-carlos/daikenja#N`.
+
+## License
+
+[FSL-1.1-ALv2](LICENSE).

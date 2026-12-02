@@ -1,0 +1,108 @@
+# Changelog
+
+All notable changes to Tensei are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/).
+
+Versions 0.1.0 to 0.3.1 shipped inside `by-carlos/daikenja` releases, before
+Tensei moved to this repository. They are kept here as history, mapped to the
+daikenja release that carried them, and have no tags in this repository.
+`#N` in those entries means `by-carlos/daikenja#N`.
+
+## [Unreleased]
+
+### Added
+
+- **Tensei is now its own plugin, `tensei`, delivered as an output
+  style that switches itself on while the plugin is enabled**
+  (`force-for-plugin: true`). Its text goes with every request and updates
+  with the plugin, so there is no copied file and no setup step to re-run.
+  The repository was split out of `by-carlos/daikenja` with the history of
+  the Tensei files kept.
+- **A `plan-review-lenses` skill.** An output style cannot name a file by the
+  plugin's install path, so the design-review step now loads this skill,
+  which reads the lens file shipped with the plugin. The rule text no longer
+  points at `~/.claude/daikenja/plan-review-lenses.md`.
+- **`/tensei:uninstall-legacy` removes the old copy-based install**
+  (`~/.claude/daikenja/tensei.md`, `plan-review-lenses.md`,
+  `.tensei-manifest.json` and the import line in `~/.claude/CLAUDE.md`),
+  backing everything up first, so the rules do not load twice. It replaces
+  the `/daikenja:tensei` installer, whose history it carries.
+- Repository policy, CI (`gitleaks`, `validate`), the vendored-copy drift
+  check and the release workflows, copied from `by-carlos/daikenja`.
+
+### Changed (carried over from daikenja after 0.14.0)
+
+- **Two working-practice rules.** Finished work says what was not exercised
+  -- not run, not deployed or not verified -- and reads "Nothing left
+  unverified" when nothing was left out; the line is never omitted. A commit
+  carries only what the task changed and says in one line what is in and
+  what was left out. (#342)
+- **A pasted meeting transcript is no longer routed to `meeting-review`**,
+  which now starts only when typed; Claude offers the command once, in one
+  line. (#345)
+
+## [0.3.1] - 2026-11-13
+
+Shipped in daikenja 0.14.0.
+
+- **Anything derived from persona notes stays in the scratch folder, marked
+  private.** A role-play review, a reply plan built around a person's
+  predicted reaction, or a digest quoting either is written only to the
+  session's scratch folder, never the working folder or a repository, and
+  its first line is `<!-- daikenja:private -->`. The "long output goes to a
+  file" rule points at this exception. (#339)
+
+## [0.3.0] - 2026-11-04
+
+Shipped in daikenja 0.13.1.
+
+- **Tensei carries a way of working, not only a conversational register.**
+  *Recommending a design* lists every option weighed, ranked best-first, with
+  each reason marked verified or assumed and the constraints named as fixed
+  facts or settings. *Working practice* asks for an explicit yes before
+  anything others can see, reads another repository's `CLAUDE.md` first,
+  creates no worktree unasked, keeps repository facts out of memory, caps how
+  much is read into the conversation, and hands reading and contract-filling
+  to subagents. The discipline gains three rules: long output goes to a file,
+  revisions show only the changed paragraph, and a fix that has to be
+  repeated is treated as a symptom. (#300)
+- **A durable design is reviewed before it is recommended**, through the
+  planning plugin's plan-review lenses, in subagents that write to files,
+  with one merged digest coming back. The lens spec ships as a byte-identical
+  copy of `by-carlos/plan-staged-rollout`'s `plan-review.md`. (#306, #307)
+- **Installing is a single acknowledgement**: five to eight plain lines on
+  what changes, then "Adopt this way of working?". (#300)
+- **A risk label opens the response**, above the command it covers.
+- **No pointer to a file only its author has**: the dialog recap rule is
+  written out in place.
+- **A recorded decision is named in words, not by ID.** (#326)
+- **The guide page describes all of Tensei**, with the same question
+  answered without and with it. (#302, #325)
+
+## [0.2.0] - 2026-09-30
+
+Shipped in daikenja 0.12.0.
+
+- **A cold-read test opens Tensei: every message must make sense to a reader
+  who saw none of the earlier ones.** Names come first with any code in
+  brackets after; no "item 3" or "listed above", and no invented labels. A
+  question states what is being decided, the options and what each changes.
+  A warning states the risk to the user and their choice. A finished task
+  ends with what is left for the user, and status verbs say exactly what
+  happened. The test outranks the brevity cap, and it also binds
+  deliverables a person will read. (#288)
+
+## [0.1.0] - 2026-09-09
+
+Shipped in daikenja 0.9.0.
+
+- **`/daikenja:tensei` installs, updates or removes Tensei**
+  (`~/.claude/daikenja/tensei.md`) and its `CLAUDE.md` import line, with the
+  answer-shaping, register and query-mechanics contract. A five-state model
+  tracked in `~/.claude/daikenja/.tensei-manifest.json` means an update never
+  overwrites a hand-edited copy without saying so first, and every write is
+  backed up first. Query mechanics covers the case where no user reply
+  separates the substance turn from the dialog turn. (#238)
+
+[Unreleased]: https://github.com/by-carlos/tensei/compare/v0.3.1...HEAD

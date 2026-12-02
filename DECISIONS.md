@@ -1,0 +1,59 @@
+<!-- decisions-format: 1 -->
+# Decisions
+
+Decisions in force. Read the area that covers a path before changing it; add
+or edit an entry in the same pull request when a change settles something
+future work must respect.
+
+## Delivery
+
+Paths: `output-styles/`, `.claude-plugin/plugin.json`
+
+- **Tensei ships as a plugin output style with `force-for-plugin: true`, not
+  as a copied file imported from `CLAUDE.md`.** — the text updates with the
+  plugin and nothing has to be re-run by hand. Revisit: if Claude Code drops
+  forced plugin styles. Source: by-carlos/claude-lab#331, by-carlos/claude-lab#345
+- **Not a session-start hook that injects the text.** — hook output is capped
+  at 10,000 characters and the rule text is about 18,000. Revisit: if the cap
+  is lifted. Source: by-carlos/claude-lab#331
+- **`keep-coding-instructions: true`.** — Tensei shapes answers and working
+  practice; it does not replace Claude Code's own software-engineering
+  instructions, which a custom style otherwise drops. Revisit: never.
+  Source: by-carlos/claude-lab#345
+
+## Lens file
+
+Paths: `references/plan-review-lenses.md`, `skills/plan-review-lenses/`, `tests/vendored.json`
+
+- **The style reaches the lens file through the `plan-review-lenses` skill.**
+  — the docs document `${CLAUDE_PLUGIN_ROOT}` in skill bodies but not in
+  output styles, so a style cannot name a file by install path. Revisit: if
+  output styles gain variable substitution. Source: by-carlos/claude-lab#345
+- **`references/plan-review-lenses.md` is a byte-identical copy from
+  `by-carlos/plan-staged-rollout`: change it upstream, then re-sync.** —
+  `tests/check-vendored.py` enforces it. Revisit: never.
+  Source: by-carlos/daikenja#306
+
+## Legacy install
+
+Paths: `skills/uninstall-legacy/`, `docs/upgrading.md`
+
+- **The old installer became an uninstaller that removes the copy-based
+  install, backing up first.** — with the plugin on, the copy would load the
+  rules twice. Revisit: once no machine has the copy. Source: by-carlos/claude-lab#345
+- **The uninstaller removes the import line whoever added it.** — the old
+  manifest's `import_line_added_by_skill` guarded a user's hand-written line,
+  but any copy of that line now duplicates the plugin. Revisit: never.
+  Source: by-carlos/claude-lab#345
+
+## Repository
+
+Paths: `.github/`, `CLAUDE.md`
+
+- **History kept through `git filter-repo`, commit messages not rewritten.** —
+  blame on the rules survives; `#N` in old commits means
+  `by-carlos/daikenja#N`. Revisit: never. Source: by-carlos/claude-lab#345
+- **`CLAUDE.md` describes the rulesets as GitHub enforces them** (0 required
+  approvals, no code-owner review). — daikenja's own `CLAUDE.md` still says
+  a code-owner approval is required, which its ruleset does not enforce.
+  Revisit: when a ruleset changes. Source: by-carlos/claude-lab#345

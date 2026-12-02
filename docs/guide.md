@@ -1,14 +1,14 @@
 # Tensei
 
-[Home](../../README.md) · [Install](install.md) · [Commands](commands.md) · [Writing](writing.md) · [Ledger](ledger.md) · [Reviewing](reviewing.md) · **Tensei** · [Your data](your-data.md) · [Slack bot](slack-bot.md) · [FAQ](faq.md) · [Why](why.md)
+[Home](../README.md) · **Guide** · [Upgrading](upgrading.md) · [Changelog](../CHANGELOG.md)
 
 > **In short:** optional. Tensei is the Daikenja way of working, for every
 > Claude Code session on your computer -- not only Daikenja's. Answers lead
 > with the finding, push back on a wrong premise and say how sure they are;
 > design advice lists every option, ranked, and a lasting design is reviewed
 > before you see it; advice respects what your project's ledger already
-> decided; and nothing others can see goes out without your yes. `/daikenja:tensei` shows what will change and asks
-> once.
+> decided; and nothing others can see goes out without your yes. It is on
+> while the `tensei` plugin is enabled.
 
 ## The difference, side by side
 
@@ -215,36 +215,27 @@ without the earlier conversation.
   non-trivial edit, then the edit -- no unasked renaming or cleanup.
 
 Your own `CLAUDE.md` still wins wherever the two differ. The full text is
-[`templates/tensei.md`](../../templates/tensei.md).
+[`output-styles/tensei.md`](../output-styles/tensei.md).
 
-## Adopt, update, remove
+## Turn it on, update it, turn it off
 
-Run `/daikenja:tensei`. It needs no other Daikenja setup, and
-`/daikenja:setup-user` mentions it once, at the end, if you do not have it.
+**On.** Install the `tensei` plugin from the `by-carlos/claude-plugins`
+catalog and start a new session. Tensei is an output style the plugin forces
+on while it is enabled: it needs no other setup and writes nothing to your
+computer.
 
-**One acknowledgement.** It shows five to eight plain lines on what the agent
-will do differently, then asks *"Adopt this way of working?"*. Your answer is
-recorded only on your computer, as the time you adopted it and a fingerprint
-of the version.
+**Updates.** The text goes with every request straight from the installed
+plugin, so a plugin update is a Tensei update. There is no copy to refresh and
+no hand edit to protect.
 
-**What it changes on your computer.** It saves Tensei as `tensei.md` in your
-Daikenja folder (`~/.claude/daikenja/`), with `plan-review-lenses.md` beside
-it (the review angles the design check reads), and adds one line to the end of your
-personal Claude instructions file, `~/.claude/CLAUDE.md` (skipped if it is
-already there), so every session from the next one loads it.
+**Off.** Disable or uninstall the plugin. Only one output style is active at a
+time, so while the plugin is enabled its style overrides the one you picked
+in settings; disabling the plugin gives you yours back.
 
-**Your edits are safe.** Tensei is content the plugin keeps improving.
-Running the skill again shows only what changed and asks *"Adopt the updated
-way of working?"*:
-
-- a copy you have not edited can be updated to the new one;
-- a copy you **have** edited is never overwritten without asking;
-- anything replaced is backed up first, under `~/.claude/backups/`.
-
-**Removing it.** Run `/daikenja:tensei` and ask to remove it. It backs up
-Tensei and your `CLAUDE.md`, offers to delete Tensei and its lens file, and
-takes out the line
-it added -- a line you wrote by hand is left alone.
-
-It runs only when you type the command: a skill that edits the instructions
-file every session reads should never start on its own.
+**Moving from `/daikenja:tensei`.** If you installed Tensei the old way, it
+lives as `tensei.md` and `plan-review-lenses.md` in `~/.claude/daikenja/`,
+plus one line at the end of `~/.claude/CLAUDE.md`. With the plugin on, that
+copy loads the rules a second time. Run `/tensei:uninstall-legacy`:
+it shows what it found, asks once, backs everything up under
+`~/.claude/backups/`, and removes the copy from the next session on. See
+[`upgrading.md`](upgrading.md).
