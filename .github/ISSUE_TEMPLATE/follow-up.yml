@@ -4,10 +4,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        For a bug you hit as a user, or an idea you want to suggest, the other
-        templates fit better. This one is for capturing work that surfaced
-        while doing something else, in the shape a fresh session can pick up
-        cold.
+        Capture work in the shape a fresh session can pick up cold: a bug you
+        hit, an idea, or something that surfaced while doing something else.
+        For a security problem, do not open an issue: see SECURITY.md.
 
   - type: textarea
     id: plain-terms
