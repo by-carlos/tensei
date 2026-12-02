@@ -191,9 +191,11 @@ without the earlier conversation.
   goes against ("the ledger says schema changes are frozen until the
   rollout completes") instead of quietly overriding it. Nothing the ledger already answers is asked again.
 - **Work conversations go to the matching Daikenja skill** -- a pasted
-  thread, a meeting transcript, a document up for review -- rather than an
-  improvised version of its job, and a decision worth keeping gets one offer
-  to log it. In coding, only lasting decisions get that offer.
+  thread, a document up for review -- rather than an improvised version of
+  its job, and a decision worth keeping gets one offer to log it. A pasted
+  meeting transcript gets one line offering `/daikenja:meeting-review`
+  instead, because that skill runs only when you type it. In coding, only
+  lasting decisions get that offer.
 - Plain questions get none of this, and without a ledger it stays silent.
 
 **Working practice**

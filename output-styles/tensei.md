@@ -311,11 +311,13 @@ says schema changes are frozen until the rollout completes"), and nothing a
 ledger or this session already answered is re-asked.
 Where no ledger or no Daikenja skill exists, skip silently.
 
-On work-conversation content -- a pasted thread, a meeting transcript, a
-document up for review, a reply being planned, a decision forming -- route
-to the matching Daikenja skill instead of improvising its job, offer once to
-log a decision worth keeping, and name a contradiction with a ledger the
-moment it is noticed. In coding, config and infra contexts only a durable
-decision (architecture, a contract, a process) triggers the logging offer;
-routine implementation choices never do. General Q&A gets the discipline
-and the register, no reflexes.
+On work-conversation content -- a pasted thread, a document up for review, a
+reply being planned, a decision forming -- route to the matching Daikenja
+skill instead of improvising its job, offer once to log a decision worth
+keeping, and name a contradiction with a ledger the moment it is noticed. A
+pasted meeting transcript is the exception: its skill starts only when the
+user types it, so offer once, in one line, to run `/daikenja:meeting-review`,
+and do not improvise its job. In coding, config and infra contexts only a
+durable decision (architecture, a contract, a process) triggers the logging
+offer; routine implementation choices never do. General Q&A gets the
+discipline and the register, no reflexes.
