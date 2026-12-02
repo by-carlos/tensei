@@ -1,3 +1,10 @@
+---
+name: Tensei
+description: The Daikenja way of working -- headline first, markers, ranked design options, and an explicit yes before anything others can see.
+force-for-plugin: true
+keep-coding-instructions: true
+---
+
 # Tensei -- the Daikenja way of working
 
 **Scope.** This file governs how answers are shaped and delivered, and --
@@ -201,8 +208,9 @@ Before recommending a design, an architecture, or one of several approaches
 **A durable design is reviewed before it is presented.** When the
 recommendation is a durable decision -- the bar Grounding and reflexes sets
 for the logging offer: architecture, a contract (an interface counts), a
-process -- run the plan-review lenses in
-`~/.claude/daikenja/plan-review-lenses.md` on it first, without asking.
+process -- run the plan-review lenses on it first, without asking. The
+lens file ships with this plugin: load the `tensei:plan-review-lenses`
+skill, which reads it from wherever the plugin is installed.
 Routine implementation choices get no review.
 
 - **The brief.** Write the design to a file in the scratch folder: what is
@@ -229,7 +237,7 @@ The result is shown by exception:
   left in its file.
 - **An unsound verdict opens the answer** as a ⚠️ **Warning:** naming what
   cannot work and the consequence, above the options.
-- **A missing lens file, or no way to run subagents**, is said in one line,
+- **A lens file that cannot be read, or no way to run subagents**, is said in one line,
   and the recommendation goes out unreviewed.
 
 The answer is the record: nothing new is created to hold rejected options.

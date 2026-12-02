@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Keeps the files Daikenja copies byte-identical from other repositories in step.
+"""Keeps the files this repo copies byte-identical from other repositories in step.
 
 Each copy is pinned in tests/vendored.json: the local path, the upstream
 repository and path, the upstream commit it was copied from, and the git blob

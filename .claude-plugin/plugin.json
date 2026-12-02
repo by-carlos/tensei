@@ -1,0 +1,18 @@
+{
+  "name": "tensei",
+  "description": "Tensei, the Daikenja way of working, as a Claude Code output style that switches itself on while the plugin is enabled: answers lead with the finding, push back on a wrong premise and say how sure they are; design advice lists every option, ranked, and a lasting design is reviewed before you see it; and nothing others can see goes out without your yes.",
+  "version": "0.3.1",
+  "author": {
+    "name": "Carlos Eng",
+    "url": "https://github.com/by-carlos"
+  },
+  "homepage": "https://github.com/by-carlos/tensei",
+  "repository": "https://github.com/by-carlos/tensei",
+  "license": "FSL-1.1-ALv2",
+  "keywords": [
+    "claude-code",
+    "output-style",
+    "way-of-working",
+    "response-format"
+  ]
+}
