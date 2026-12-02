@@ -1,0 +1,51 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  gitleaks:
+    runs-on: ubuntu-latest
+    container:
+      image: zricethezav/gitleaks:latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: gitleaks detect
+        run: |
+          # The container runs git as a different UID than the checkout, so
+          # git refuses the repo as "dubious ownership" and gitleaks silently
+          # scans 0 commits, reporting "no leaks found" no matter what is in
+          # the tree. Mark the workspace safe before scanning.
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          gitleaks detect \
+            --source . \
+            --baseline-path .gitleaks-baseline.json \
+            --redact \
+            --exit-code 1 \
+            --verbose
+
+  validate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.x"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+      - name: install dependencies
+        run: |
+          pip install pyyaml
+          npm install -g @anthropic-ai/claude-code
+      - name: validate the plugin
+        run: claude plugin validate .
+      - name: check the plugin's own invariants
+        run: python tests/check-plugin.py
+      - name: check vendored copies
+        run: python tests/check-vendored.py

@@ -1,0 +1,70 @@
+name: release-publish
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.RELEASE_TOKEN }}
+
+      - name: check whether the plugin version changed
+        id: check
+        run: |
+          set -euo pipefail
+
+          NEW=$(python3 -c "import json; print(json.load(open('.claude-plugin/plugin.json'))['version'])")
+          OLD=$(git show "HEAD^:.claude-plugin/plugin.json" 2>/dev/null | python3 -c "import json,sys; print(json.load(sys.stdin)['version'])" 2>/dev/null || echo "")
+
+          echo "version=$NEW" >> "$GITHUB_OUTPUT"
+          if [ "$NEW" != "$OLD" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: extract this version's changelog section
+        id: notes
+        if: steps.check.outputs.changed == 'true'
+        run: >
+          python3 scripts/changelog_section.py
+          --version "${{ steps.check.outputs.version }}"
+          --output-file release-notes.md
+          --github-output "$GITHUB_OUTPUT"
+
+      - name: tag, cut the release, and fast-forward release
+        if: steps.check.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          VERSION: ${{ steps.check.outputs.version }}
+          CODENAME: ${{ steps.notes.outputs.codename }}
+        run: |
+          set -euo pipefail
+
+          git config user.name "tensei-release-bot"
+          git config user.email "tensei-release-bot@users.noreply.github.com"
+
+          TAG="v${VERSION}"
+          git tag -a "$TAG" -m "$TAG"
+          git push origin "$TAG"
+
+          TITLE="$TAG"
+          if [ -n "$CODENAME" ]; then
+            TITLE="$TAG ($CODENAME)"
+          fi
+
+          gh release create "$TAG" \
+            --repo "${{ github.repository }}" \
+            --title "$TITLE" \
+            --notes-file release-notes.md
+
+          # Tags here are annotated: pushing "$TAG:release" directly points a
+          # branch at a tag object and GitHub rejects it. Peel to the commit
+          # first (see CLAUDE.md "Releasing" step 4).
+          COMMIT=$(git rev-parse "${TAG}^{}")
+          git push origin "${COMMIT}:release"

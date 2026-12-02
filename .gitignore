@@ -1,0 +1,27 @@
+# Never commit credentials or machine state
+.credentials.json
+settings.local.json
+.mcp.json
+*.local.json
+
+# Claude Code generated state, if the repo ever sits inside ~/.claude
+history/
+projects/
+todos/
+statsig/
+shell-snapshots/
+sessions/
+MEMORY.md
+memory/
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Python bytecode from tests/ and scripts/.
+__pycache__/
+
+# Local plan drafts written by Claude Code. Working state, not shipped content.
+.claude/plans/
+.superpowers/
