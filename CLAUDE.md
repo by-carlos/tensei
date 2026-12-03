@@ -66,9 +66,14 @@ before the split means `by-carlos/daikenja#N`.
      annotated, so pushing the tag name directly
      (`git push origin vx.y.z:release`) asks GitHub to point a branch at a tag
      object and is rejected with `remote: fatal error in commit_refs`. Peel it
-     to the commit first: `git push origin 'vx.y.z^{}:release'` (the quotes
-     are required in PowerShell). This is the actual distribution step: the
-     catalog entry in `by-carlos/claude-plugins` points at `release`.
+     to the commit first, and name the destination in full:
+     `git push origin 'vx.y.z^{}:refs/heads/release'` (the quotes are
+     required in PowerShell). With a bare `release`, git can only expand the
+     name when the branch already exists on the remote, so the first release
+     could not create it. The tag must be in the local clone: after the
+     workflow tagged on GitHub, `git fetch origin --tags` first. This is the
+     actual distribution step: the catalog entry in `by-carlos/claude-plugins`
+     points at `release`.
 - **Semver:** a `feat` in the batch means a **minor** bump; only
   `fix`/`docs`/`chore` means a **patch**. Pre-1.0, breaking changes go in a
   minor.
