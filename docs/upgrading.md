@@ -44,7 +44,9 @@ The old copy also stops updating, so the two drift apart over time.
 **A skill can make it for you.** Run `/tensei:uninstall-legacy`. It
 shows what it found, asks once, backs everything up under
 `~/.claude/backups/tensei-<UTC timestamp>/`, then removes the copy. The
-change takes effect from the next session. If another tool regenerates your
+change takes effect from the next session. With several profiles (each
+launched with its own `CLAUDE_CONFIG_DIR`), `~/.claude` above means that
+profile's folder: run the skill once in each profile. If another tool regenerates your
 `CLAUDE.md` and writes the line back, that tool's template needs the line
 removed too.
 

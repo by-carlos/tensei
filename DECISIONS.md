@@ -45,6 +45,12 @@ Paths: `skills/uninstall-legacy/`, `docs/upgrading.md`
   manifest's `import_line_added_by_skill` guarded a user's hand-written line,
   but any copy of that line now duplicates the plugin. Revisit: never.
   Source: by-carlos/claude-lab#345
+- **The uninstaller acts on the active profile's Claude home only.** — it
+  resolves `$CLAUDE_CONFIG_DIR`, else `~/.claude`, so a machine with several
+  profiles runs it once per profile and one run never deletes another
+  profile's files. An import line counts whether it names `~/.claude` or the
+  profile's folder in full, as setup tools write it. Revisit: once no machine
+  has the copy. Source: by-carlos/claude-lab#346
 
 ## Repository
 

@@ -40,8 +40,9 @@ session. In scope:
 - Text in the output style or a skill that can induce Claude to write, send
   or publish something without the approval the rules require.
 - The `uninstall-legacy` skill removing or changing anything beyond the three
-  old Tensei files under `~/.claude/daikenja/` and the one import line in
-  `~/.claude/CLAUDE.md`, or doing so without a backup.
+  old Tensei files under the active profile's `daikenja/` folder and the
+  Tensei import line in that profile's `CLAUDE.md` (the profile's folder is
+  `$CLAUDE_CONFIG_DIR`, or `~/.claude`), or doing so without a backup.
 - Secrets or personal data committed to this repository, including in history.
 - A weakness in the release path: the tag, the `release` branch, or the CI
   workflows.
