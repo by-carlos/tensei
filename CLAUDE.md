@@ -116,7 +116,7 @@ Follow-up work goes to this repo's GitHub issues
 **Before opening one, read `.claude/reference/github-issues.md`** -- it holds
 the public-repo scrub list, the show-before-filing gate and the date rule.
 
-- **Board:** the shared **"Claude Plugins"** project (project 3), priority
+- **Board:** the shared **"Claude Stuff"** project (project 3), priority
   scale **P0-P4**. It is shared across every Claude plugin repo, so filter by
   the Repository field before concluding anything about what is open here.
 - **Default to suggesting.** Name the follow-up in one line and offer to open
