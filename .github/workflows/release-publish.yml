@@ -65,6 +65,9 @@ jobs:
 
           # Tags here are annotated: pushing "$TAG:release" directly points a
           # branch at a tag object and GitHub rejects it. Peel to the commit
-          # first (see CLAUDE.md "Releasing" step 4).
+          # first (see CLAUDE.md "Releasing" step 5). The destination is the
+          # full ref: with a bare "release", git can only expand the name when
+          # the branch already exists on the remote, so the first release
+          # failed to create it.
           COMMIT=$(git rev-parse "${TAG}^{}")
-          git push origin "${COMMIT}:release"
+          git push origin "${COMMIT}:refs/heads/release"

@@ -15,7 +15,7 @@ duplicated ruleset drifts.
 - **`main` is the working branch, `release` is what users get.** The catalog
   entry in `by-carlos/claude-plugins` points at `release`, which only ever
   advances by a fast-forward push of a peeled tag
-  (`git push origin 'vx.y.z^{}:release'`).
+  (`git push origin 'vx.y.z^{}:refs/heads/release'`).
 - **Never push directly to `main`, and never merge unilaterally.** Work on a
   branch, open a PR, propose the merge and wait for the maintainer's OK.
 - **Both branches are protected by rulesets** (`main`: pull request, 0

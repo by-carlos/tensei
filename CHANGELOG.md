@@ -9,6 +9,16 @@ Tensei moved to this repository. They are kept here as history, mapped to the
 daikenja release that carried them, and have no tags in this repository.
 `#N` in those entries means `by-carlos/daikenja#N`.
 
+## [Unreleased]
+
+### Fixed
+
+- **The release workflow can create the `release` branch.** It pushed the
+  tagged commit to a bare `release`, which git expands only when the branch
+  already exists on the remote, so the 0.4.0 release tagged and published but
+  left `release` uncreated until it was pushed by hand. It now pushes to
+  `refs/heads/release`, and the documented manual step does the same.
+
 ## [0.4.0] - 2026-12-03
 
 ### Added
