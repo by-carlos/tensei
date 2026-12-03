@@ -237,5 +237,7 @@ lives as `tensei.md` and `plan-review-lenses.md` in `~/.claude/daikenja/`,
 plus one line at the end of `~/.claude/CLAUDE.md`. With the plugin on, that
 copy loads the rules a second time. Run `/tensei:uninstall-legacy`:
 it shows what it found, asks once, backs everything up under
-`~/.claude/backups/`, and removes the copy from the next session on. See
+`~/.claude/backups/`, and removes the copy from the next session on. If you
+run several profiles, each with its own `CLAUDE_CONFIG_DIR`, it works on the
+profile it runs in, so run it once in each. See
 [`upgrading.md`](upgrading.md).

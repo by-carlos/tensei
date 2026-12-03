@@ -18,6 +18,11 @@ daikenja release that carried them, and have no tags in this repository.
   already exists on the remote, so the 0.4.0 release tagged and published but
   left `release` uncreated until it was pushed by hand. It now pushes to
   `refs/heads/release`, and the documented manual step does the same.
+- **`/tensei:uninstall-legacy` works in the profile it runs in.** It always
+  acted on `~/.claude`, so in a profile launched with its own
+  `CLAUDE_CONFIG_DIR` it cleaned the default profile and left that
+  profile's copy behind. It now resolves `$CLAUDE_CONFIG_DIR` first, and it
+  also recognises an import line that names the profile's folder in full.
 
 ## [0.4.0] - 2026-12-03
 
