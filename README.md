@@ -37,9 +37,10 @@ everything first. See [`docs/upgrading.md`](docs/upgrading.md).
   overrides the one you picked in settings.
 - **Subagents do not get it.** Output styles apply to the main conversation
   (and to a fork); other subagents run their own system prompt.
-- **`claude -p`**: the Claude Code docs do not say whether a forced plugin
-  style applies in non-interactive runs. The tests recorded for the first
-  release say what was observed.
+- **`claude -p` gets it too.** The Claude Code docs do not say so, but a
+  test on Claude Code 2.1.333 (3 Dec 2026) showed the forced style loading in
+  `claude -p`, in an interactive CLI session, and over a user-set
+  `outputStyle`.
 
 Your own `CLAUDE.md` still wins wherever the two differ.
 
