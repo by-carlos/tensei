@@ -141,12 +141,12 @@ the public-repo scrub list, the show-before-filing gate and the date rule.
   bodies. So the style reaches the lens file through the
   `plan-review-lenses` skill, which can. Never point the style at a
   home-directory copy again.
-- **`references/plan-review-lenses.md` is a byte-identical copy** of
-  `skills/staged-rollout/references/plan-review.md` in
-  `by-carlos/plan-staged-rollout`, pinned in `tests/vendored.json`. Never edit
-  it here; re-sync it with `python tests/check-vendored.py --resync`.
-  `ci.yml` checks the pin on every push, and `vendored-drift.yml` checks
-  upstream daily.
+- **`references/plan-review-lenses.md` and `references/designs.md` are
+  byte-identical copies** of `plan-review.md` and `designs.md` in
+  `skills/staged-rollout/references/` of `by-carlos/plan-staged-rollout`,
+  pinned in `tests/vendored.json`. Never edit them here; re-sync them with
+  `python tests/check-vendored.py --resync`. `ci.yml` checks the pins on every
+  push, and `vendored-drift.yml` checks upstream daily.
 - **Three file-location categories:**
   - **`output-styles/`, `skills/` and `references/` ship to users** and Claude
     Code loads them. Never put contributor-facing instructions there.

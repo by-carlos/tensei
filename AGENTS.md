@@ -23,8 +23,9 @@ duplicated ruleset drifts.
   force-push or deletion, updates by `@by-carlos` only). Do not attempt to
   relax either from an agent session.
 - **`output-styles/tensei.md` must keep `force-for-plugin: true`.**
-- **`references/plan-review-lenses.md` is vendored byte-identical** from
-  `by-carlos/plan-staged-rollout`. Never edit it here.
+- **`references/plan-review-lenses.md` and `references/designs.md` are
+  vendored byte-identical** from `by-carlos/plan-staged-rollout`. Never edit
+  them here.
 - **Never move `release` without bumping `version` in
   `.claude-plugin/plugin.json`.** An unbumped fast-forward ships nothing and
   fails silently.

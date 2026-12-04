@@ -55,9 +55,9 @@ on an up-to-date branch. No approving review is required.
   plugin installs and does nothing.
 - **Every line of the style costs every session.** It goes with every
   request. Prefer cutting to adding.
-- **Never edit `references/plan-review-lenses.md`.** It is a byte-identical
-  copy from `by-carlos/plan-staged-rollout`; change it upstream, then run
-  `python tests/check-vendored.py --resync` on a branch.
+- **Never edit `references/plan-review-lenses.md` or `references/designs.md`.**
+  Each is a byte-identical copy from `by-carlos/plan-staged-rollout`; change it
+  upstream, then run `python tests/check-vendored.py --resync` on a branch.
 - **The style cannot name a file by install path.** Anything it must read goes
   through a skill, which can use `${CLAUDE_PLUGIN_ROOT}`.
 
@@ -69,9 +69,9 @@ on an up-to-date branch. No approving review is required.
   baselined in `.gitleaks-baseline.json`.
 - **validate** runs `claude plugin validate .`, `tests/check-plugin.py` (the
   forced style, workflow YAML, and the lens-file route) and
-  `tests/check-vendored.py` (the vendored pin).
+  `tests/check-vendored.py` (the vendored pins).
 
-`.github/workflows/vendored-drift.yml` checks the vendored copy against
+`.github/workflows/vendored-drift.yml` checks the vendored copies against
 upstream daily.
 
 Run the same locally before pushing:
