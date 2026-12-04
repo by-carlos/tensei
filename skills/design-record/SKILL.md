@@ -14,17 +14,17 @@ installed.
    Never reconstruct it from memory.
 2. **Apply this rule:**
 
-   > Rejected options are recorded in the answer. Nothing new is created to
-   > hold them, except snapshots under a repo's `docs/designs/` (a dated
-   > record of what was agreed; `DECISIONS.md` holds what is in force).
-   > Otherwise they outlive the session only in a channel that already
+   > Rejected options are recorded in the answer. No file is created to hold
+   > them unless the user asks: a request to save the design, or the discarded
+   > options, counts. A requested save goes where the convention says, and the
+   > file includes the rejected options. It is a dated record of what was
+   > agreed; a repository's `DECISIONS.md` holds what is in force. With no
+   > save requested, they outlive the session only in a channel that already
    > exists: the issue or pull request the work belongs to, or a decision log
    > the user already keeps.
 
 3. **If the file cannot be read**, say so in one line, naming the path, still
    apply the rule above, and do not write or link a design note from memory.
 
-This skill governs only `docs/designs/` snapshots: of the places the
-convention lists for saving a design, it uses that one alone to hold rejected
-options. It changes no setting, and loading it is no permission to create a
+This skill changes no setting, and loading it is no permission to create a
 file or to post anything.
