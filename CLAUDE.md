@@ -124,8 +124,8 @@ the public-repo scrub list, the show-before-filing gate and the date rule.
 - **Board:** the shared **"Claude Stuff"** project (project 3), priority
   scale **P0-P4**. It is shared across every Claude plugin repo, so filter by
   the Repository field before concluding anything about what is open here.
-- **Default to suggesting.** Name the follow-up in one line and offer to open
-  an issue; file it once the maintainer agrees.
+- **Default to suggesting.** Name the follow-up in one line and offer it as
+  Tensei's follow-up rule says; file an issue once the maintainer agrees.
 
 ## Repo conventions
 
