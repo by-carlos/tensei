@@ -23,6 +23,12 @@ daikenja release that carried them, and have no tags in this repository.
   included, in the place the designs-folder reference gives. The skill reads
   that reference, `references/designs.md`, a pinned copy from
   `by-carlos/plan-staged-rollout`. The output style is unchanged.
+- **Repetitive browser or GUI driving runs apart from the main session.** A
+  new Working practice rule sends mechanical web capture to a cheaper-model
+  subagent that has the browser tools, or else to a session started from the
+  current one, batches each repeated item into one browser call, says up
+  front how many save prompts to expect, and never clicks a control that
+  changes an account. Sign-ins and save prompts stay with the user.
 
 ## [0.4.1] - 2026-12-03
 
