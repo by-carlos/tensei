@@ -1,7 +1,7 @@
 {
   "name": "tensei",
   "description": "Tensei, the Daikenja way of working, as a Claude Code output style that switches itself on while the plugin is enabled: answers lead with the finding, push back on a wrong premise and say how sure they are; design advice lists every option, ranked, and a lasting design is reviewed before you see it; and nothing others can see goes out without your yes.",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "author": {
     "name": "Carlos Eng",
     "url": "https://github.com/by-carlos"
