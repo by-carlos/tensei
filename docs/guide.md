@@ -212,6 +212,10 @@ pull request the work belongs to, or a decision log you already keep.
 
 - **Anything others can see needs your explicit yes, every time** --
   comments, issues, pull requests, messages.
+- **A small follow-up is never offered as an issue alone.** When one fresh
+  session could finish it from a short brief, you are also offered that
+  session, with an advised model and effort, and doing it right away when it
+  is trivial.
 - **It reads before it works elsewhere:** another repository's `CLAUDE.md`
   first, large files and logs through a search or a script rather than whole.
 - **Big reading jobs go to a cheaper helper model**, which hands back a

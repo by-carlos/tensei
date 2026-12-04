@@ -13,6 +13,10 @@ daikenja release that carried them, and have no tags in this repository.
 
 ### Added
 
+- **A small follow-up is never offered as an issue alone.** When one fresh
+  session can finish it from a short brief, the same question also offers that
+  session, with an advised model and effort, and doing it right away when it
+  is trivial. This applies inside a skill's own follow-up dialog too.
 - **A `design-record` skill says where a design's rejected options are
   recorded.** They stay in the answer, and no file is created to hold them
   unless you ask. A requested save is a dated design note, rejected options
