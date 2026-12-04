@@ -48,11 +48,12 @@ Paths: `references/designs.md`, `skills/design-record/`, `tests/vendored.json`
   skill can name a file by install path, and every style line goes with every
   request. Revisit: if the skill proves not to load when a design is
   recorded. Source: by-carlos/tensei#7
-- **A repository's `docs/designs/` snapshots may hold rejected options, as an
-  exception to the style's "nothing new is created to hold rejected
-  options".** — a snapshot is a dated record of what was agreed, while
-  `DECISIONS.md` holds what is in force. The style sentence is unchanged.
-  Revisit: when the style's "Recommending a design" section is next reworded.
+- **No file is created to hold rejected options unless the user asks; a
+  requested save goes where the vendored convention says, rejected options
+  included.** — the style's "nothing new is created to hold rejected options"
+  limits what is created unasked, and an unrequested file could end up
+  committed to a public repository. The style sentence is unchanged. Revisit:
+  when the style's "Recommending a design" section is next reworded.
   Source: by-carlos/tensei#7
 
 ## Legacy install

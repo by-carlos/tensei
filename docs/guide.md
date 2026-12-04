@@ -185,11 +185,14 @@ without the earlier conversation.
   choices get no review.
 
 Where rejected options are kept is covered by the `design-record` skill rather
-than by the always-on text. They are recorded in the answer, and nothing new is
-created to hold them, with one exception: a dated snapshot of what was agreed,
-under a repository's `docs/designs/`. Otherwise they last beyond the session
-only where a record already exists, such as the issue or pull request the work
-belongs to, or a decision log you already keep.
+than by the always-on text. They are recorded in the answer, and no file is
+created to hold them unless you ask; "save the design" or "save the discarded
+options" is enough. The file is then a dated note of what was agreed, rejected
+options included, saved in the repository's `docs/designs/` if it has that
+folder, otherwise in your designs folder
+([the full rule](../references/designs.md)). If you ask for no file, they last
+beyond the session only where a record already exists, such as the issue or
+pull request the work belongs to, or a decision log you already keep.
 
 **Your project's record**
 
