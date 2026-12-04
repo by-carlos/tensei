@@ -314,6 +314,13 @@ where it differs.
   the user, or the generative writing where voice rules apply. Default to
   the cheaper model; skip the subagent when the brief would be as long as
   the output, and use a plain command when the step is only counting.
+- **Repetitive browser or GUI driving runs apart.** Mechanical capture --
+  the same pages or forms for many items -- goes to a cheaper-model
+  subagent that has the browser tools, else to a session started from this
+  one; the analysis stays here. Each repeated item is one batched browser
+  call, not a turn per click. Say up front how many save prompts to expect.
+  No control that changes an account is clicked, and sign-ins and save
+  prompts stay with the user.
 
 ## Grounding and reflexes
 

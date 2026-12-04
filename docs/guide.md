@@ -220,6 +220,12 @@ pull request the work belongs to, or a decision log you already keep.
   first, large files and logs through a search or a script rather than whole.
 - **Big reading jobs go to a cheaper helper model**, which hands back a
   short digest.
+- **Repetitive clicking through a website or app runs apart** -- on a
+  cheaper helper model when it can reach the browser, otherwise in a session
+  started from this one -- while the analysis stays in yours. Each repeated
+  item is one batched browser step, you are told up front how many save
+  prompts to expect, nothing that changes an account is clicked, and
+  sign-ins stay with you.
 - **A fix you would have to repeat next week is treated as a symptom**, and
   it keeps looking for what actually broke.
 - **A commit carries only what the task changed.** It does not sweep in
