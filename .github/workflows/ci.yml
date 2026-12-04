@@ -3,6 +3,9 @@ name: ci
 on:
   push:
   pull_request:
+    # `edited` re-runs the checks when a Changelog-override line is added to
+    # the description; the other three are the defaults.
+    types: [opened, synchronize, reopened, edited]
 
 jobs:
   gitleaks:
@@ -33,6 +36,9 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # check-changelog.py diffs against the merge base with the base branch.
+          fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.x"
@@ -49,3 +55,10 @@ jobs:
         run: python tests/check-plugin.py
       - name: check vendored copies
         run: python tests/check-vendored.py
+      - name: check the changelog against the base branch
+        if: github.event_name == 'pull_request'
+        env:
+          # Passed through the environment, never interpolated into the script.
+          CHANGELOG_OVERRIDE_TEXT: ${{ github.event.pull_request.body }}
+        # The base branch comes from GITHUB_BASE_REF, which Actions sets.
+        run: python tests/check-changelog.py

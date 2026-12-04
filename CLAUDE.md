@@ -38,7 +38,13 @@ before the split means `by-carlos/daikenja#N`.
 - **Changelog as-you-go, under `## [Unreleased]`.** Add entries to
   `CHANGELOG.md` under an `## [Unreleased]` heading as changes land. Never
   write a dated/versioned heading or bump the version file mid-batch -- that
-  recreates version drift.
+  recreates version drift. A release removes the heading, so the first change
+  after one adds it back above the newest version; never append to the top
+  versioned section. `tests/check-changelog.py` (in the `validate` check)
+  fails a non-release pull request that edits a released section or changes
+  a shipped path without a new `[Unreleased]` entry; `Changelog-override:
+  <reason>` in the pull request description lets an intended exception
+  through.
 - **Optional codename, hand-added per release.** After `release-prepare.yml`
   dates a section, a `**Codename:** <name>` line may be added as the first
   line of that section's body, before merging the release PR.
