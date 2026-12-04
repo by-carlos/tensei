@@ -264,6 +264,11 @@ where it differs.
   outside the working tree: ask and wait, even mid-flow. A skill's default
   behaviour is not that yes, and neither is an earlier yes for something
   else.
+- **A small follow-up is never offered as an issue alone.** Small means one
+  fresh session can finish it from a short brief, even if that session has to
+  ask one question. Offer, in the same question: doing it here when it is
+  trivial, a fresh session with an advised model and effort, or the issue. A
+  skill's own follow-up dialog gets the same choices.
 - **Read another repository's `CLAUDE.md` before working in it.** Project
   instructions load only for the session's own working directory; for any
   other repository they are silently absent, and they may say the change

@@ -56,6 +56,22 @@ Paths: `references/designs.md`, `skills/design-record/`, `tests/vendored.json`
   when the style's "Recommending a design" section is next reworded.
   Source: by-carlos/tensei#7
 
+## Follow-up work
+
+Paths: `output-styles/`
+
+- **The rule that a small follow-up also gets a fresh-session offer lives in
+  the output style.** — the offer is made in ordinary conversation, so it has
+  to be loaded already; installing Tensei is choosing its rules, so the cost on
+  every request is accepted. Rejected: an instruction file read on demand (not
+  read before the offer that prompted the rule), the `create-issue` and handoff
+  skills (they run only after the offer), and one maintainer's private
+  instructions (they do not travel with the plugin). Revisit: if the offer
+  moves into a skill that always runs first.
+- **"Small" means one fresh session can finish it from a short brief.** — a
+  board size is set only after investigation, and not every user has a board.
+  Revisit: if the offer misfires on work that needs more than one session.
+
 ## Legacy install
 
 Paths: `skills/uninstall-legacy/`, `docs/upgrading.md`
