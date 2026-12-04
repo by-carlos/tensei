@@ -29,6 +29,8 @@ everything first. See [`docs/upgrading.md`](docs/upgrading.md).
 | `output-styles/tensei.md` | The rule text, forced on while the plugin is enabled. |
 | `skills/plan-review-lenses/` | Lets the rule text read the design-review lenses from wherever the plugin is installed. |
 | `references/plan-review-lenses.md` | The lenses, a byte-identical copy from `by-carlos/plan-staged-rollout`. |
+| `skills/design-record/` | Says where a design's rejected options are recorded, and reads the design-note convention. |
+| `references/designs.md` | The convention for dated design notes, a byte-identical copy from `by-carlos/plan-staged-rollout`. |
 | `skills/uninstall-legacy/` | `/tensei:uninstall-legacy`: removes the old copy-based install. |
 
 ## Limits worth knowing

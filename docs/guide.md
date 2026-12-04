@@ -184,6 +184,13 @@ without the earlier conversation.
   changes the advice, and a warning when the design cannot work. Routine
   choices get no review.
 
+Where rejected options are kept is covered by the `design-record` skill rather
+than by the always-on text. They are recorded in the answer, and nothing new is
+created to hold them, with one exception: a dated snapshot of what was agreed,
+under a repository's `docs/designs/`. Otherwise they last beyond the session
+only where a record already exists, such as the issue or pull request the work
+belongs to, or a decision log you already keep.
+
 **Your project's record**
 
 - **Advice starts from what is already decided** -- the project's ledger,

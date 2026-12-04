@@ -34,6 +34,27 @@ Paths: `references/plan-review-lenses.md`, `skills/plan-review-lenses/`, `tests/
   `tests/check-vendored.py` enforces it. Revisit: never.
   Source: by-carlos/daikenja#306
 
+## Designs
+
+Paths: `references/designs.md`, `skills/design-record/`, `tests/vendored.json`
+
+- **`references/designs.md` is a byte-identical copy from
+  `by-carlos/plan-staged-rollout`, pinned in `tests/vendored.json`: change it
+  upstream, then re-sync.** — one repository owns the convention for dated
+  design notes, and the pin stops the copy from drifting. Revisit: if that
+  repository stops owning the convention. Source: by-carlos/tensei#7
+- **The convention and the rejected-options rule are reached through the
+  `design-record` skill; the output style gets no line for them.** — only a
+  skill can name a file by install path, and every style line goes with every
+  request. Revisit: if the skill proves not to load when a design is
+  recorded. Source: by-carlos/tensei#7
+- **A repository's `docs/designs/` snapshots may hold rejected options, as an
+  exception to the style's "nothing new is created to hold rejected
+  options".** — a snapshot is a dated record of what was agreed, while
+  `DECISIONS.md` holds what is in force. The style sentence is unchanged.
+  Revisit: when the style's "Recommending a design" section is next reworded.
+  Source: by-carlos/tensei#7
+
 ## Legacy install
 
 Paths: `skills/uninstall-legacy/`, `docs/upgrading.md`

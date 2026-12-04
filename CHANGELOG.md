@@ -9,6 +9,16 @@ Tensei moved to this repository. They are kept here as history, mapped to the
 daikenja release that carried them, and have no tags in this repository.
 `#N` in those entries means `by-carlos/daikenja#N`.
 
+## [Unreleased]
+
+### Added
+
+- **A `design-record` skill says where a design's rejected options are
+  recorded.** They stay in the answer; the one new file allowed to hold them
+  is a dated snapshot under a repository's `docs/designs/`. The skill reads
+  the designs-folder reference, `references/designs.md`, a pinned copy from
+  `by-carlos/plan-staged-rollout`. The output style is unchanged.
+
 ## [0.4.1] - 2026-12-03
 
 ### Fixed
