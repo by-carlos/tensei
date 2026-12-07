@@ -9,6 +9,16 @@ Tensei moved to this repository. They are kept here as history, mapped to the
 daikenja release that carried them, and have no tags in this repository.
 `#N` in those entries means `by-carlos/daikenja#N`.
 
+## [Unreleased]
+
+### Added
+
+- **Finished work closes in one pass.** When checked work is headed for a pull
+  request, the effort is lowered where the app allows it (never the model),
+  the branch is pushed, the pull request opened, CI watched without asking,
+  and the merge asked about once, when the checks pass. A push or pull request
+  that needs your yes gets one question for both.
+
 ## [0.6.0] - 2026-12-07
 
 ### Added

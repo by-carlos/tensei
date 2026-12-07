@@ -72,6 +72,26 @@ Paths: `output-styles/`
   board size is set only after investigation, and not every user has a board.
   Revisit: if the offer misfires on work that needs more than one session.
 
+## End of work
+
+Paths: `output-styles/`
+
+- **Finished work runs push, pull request, CI watch, then one merge question,
+  with nothing asked about watching CI.** — the steps are routine, so a
+  question between them only waits on the user. Where a push or pull request
+  needs a yes, one yes covers both, so the rule on visible actions still
+  holds. Revisit: if users need to approve the push and the pull request
+  separately.
+- **The close lowers the session's effort, never its model.** — as of
+  2026-12-07, in probes with Opus 5.5 and Sonnet 5.5 (app and `claude -p`), no
+  effort change broke the prompt cache, while a model switch re-writes it
+  because caches are per model. Separately, turn 2 of every probe session
+  re-wrote the cache past the static system and tools prefix (about 20-25K
+  tokens), with or without a setting change; cause unknown. The desktop app's
+  effort tool says the app asks the user before a session changes its own
+  effort, outside bypass mode (read, not exercised). Revisit: on a release
+  that changes caching or that prompt.
+
 ## Legacy install
 
 Paths: `skills/uninstall-legacy/`, `docs/upgrading.md`

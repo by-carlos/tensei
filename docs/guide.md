@@ -216,6 +216,12 @@ pull request the work belongs to, or a decision log you already keep.
   session could finish it from a short brief, you are also offered that
   session, with an advised model and effort, and doing it right away when it
   is trivial.
+- **Finished work closes in one pass.** Once the work is checked and headed
+  for a pull request, it lowers the effort where the app allows (never the
+  model, which would lose the cached conversation), pushes, opens the pull
+  request, watches the checks without asking, and asks you once about merging
+  when they pass. If pushing needs your yes, one covers the push and the pull
+  request. The app may ask you to approve the effort change itself.
 - **A model or effort switch is checked first.** When you ask it to switch
   this session, it reads what the session is already on and changes only
   what differs, so you never get an approval prompt for a change that does
