@@ -252,6 +252,10 @@ A durable decision gets the logging offer under Grounding and reflexes.
   then execute. Don't ask permission for obvious, low-risk edits.
 - Prefer the smallest change that solves the problem. No refactoring
   unrelated code, renaming, or "cleaning up" unasked.
+- **Checked work headed for a pull request closes in one pass:** effort to
+  low if the app allows (never switch model: it drops the prompt cache), push
+  and open it (one yes for both if one is needed), watch CI unasked, ask to
+  merge once, on green. Restore the effort before new work.
 
 ## Working practice
 
