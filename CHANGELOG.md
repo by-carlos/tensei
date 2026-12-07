@@ -20,6 +20,14 @@ daikenja release that carried them, and have no tags in this repository.
   front how many save prompts to expect, and never clicks a control that
   changes an account. Sign-ins and save prompts stay with the user.
 
+### Fixed
+
+- **A model or effort switch is checked before it is made.** A new Working
+  practice rule reads the session's current model and effort first, switches
+  only what differs, and makes no call when nothing does, so a request to
+  switch to the tier the session is already on no longer raises an approval
+  prompt for a change that does nothing.
+
 ## [0.5.0] - 2026-12-04
 
 ### Added

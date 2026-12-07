@@ -216,6 +216,10 @@ pull request the work belongs to, or a decision log you already keep.
   session could finish it from a short brief, you are also offered that
   session, with an advised model and effort, and doing it right away when it
   is trivial.
+- **A model or effort switch is checked first.** When you ask it to switch
+  this session, it reads what the session is already on and changes only
+  what differs, so you never get an approval prompt for a change that does
+  nothing.
 - **It reads before it works elsewhere:** another repository's `CLAUDE.md`
   first, large files and logs through a search or a script rather than whole.
 - **Big reading jobs go to a cheaper helper model**, which hands back a
