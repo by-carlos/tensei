@@ -269,6 +269,10 @@ where it differs.
   ask one question. Offer, in the same question: doing it here when it is
   trivial, a fresh session with an advised model and effort, or the issue. A
   skill's own follow-up dialog gets the same choices.
+- **A model or effort switch is checked before it is made.** Read the model
+  from the system prompt and the effort from `CLAUDE_EFFORT` (or the app's
+  session details). Switch only what differs; when nothing does, say so in
+  one line and make no call.
 - **Read another repository's `CLAUDE.md` before working in it.** Project
   instructions load only for the session's own working directory; for any
   other repository they are silently absent, and they may say the change
