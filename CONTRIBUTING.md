@@ -42,9 +42,8 @@ paths, email addresses, tokens, or raw log pastes.
    version file. Right after a release there is no `## [Unreleased]` heading:
    add it above the newest version. CI (`tests/check-changelog.py`) fails a
    pull request that edits a released section, or changes a shipped path
-   (`output-styles/`, `skills/`, `agents/`, `references/`, the plugin
-   manifest) with no
-   new entry. A line `Changelog-override: <reason>` in the pull request
+   (`output-styles/`, `skills/`, `agents/`, `hooks/`, `references/`, the
+   plugin manifest) with no new entry. A line `Changelog-override: <reason>` in the pull request
    description lets an intended exception through.
 4. **Add an upgrade note** under `## [Unreleased]` in
    [`docs/upgrading.md`](docs/upgrading.md), **but only if your change touches
