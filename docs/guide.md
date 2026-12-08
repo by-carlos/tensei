@@ -238,6 +238,21 @@ pull request the work belongs to, or a decision log you already keep.
   sign-ins stay with you.
 - **A fix you would have to repeat next week is treated as a symptom**, and
   it keeps looking for what actually broke.
+- **A long idle wait does not cost a rewrite.** When a turn ends waiting on
+  your answer with work blocked on it and a large conversation (about 100K
+  tokens or more), it pings the session every 50 minutes so the prompt cache
+  stays warm, only for as long as that is cheaper than letting it lapse, and
+  asks its question in plain text rather than with buttons. It does this only where the
+  session has a one-hour cache (usually a subscription within plan limits).
+  Pings draw on your plan limits. Your next message stops them. You can also
+  run `/tensei:keep-alive` yourself. Checking the cache needs Python, and if
+  your permission mode asks before commands, allow that script or the pings
+  stall.
+- **Skills are invoked early,** and late in a large conversation it says so
+  in one line first.
+- **Claude API and model questions go to a helper** (`claude-api-reference`),
+  so the large reference never enters your conversation. Writing SDK code
+  stays in your session.
 - **A commit carries only what the task changed.** It does not sweep in
   another task's edits, generated files or notes, and it says in one line
   what is in and what was left out.

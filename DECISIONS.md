@@ -92,6 +92,24 @@ Paths: `output-styles/`
   effort, outside bypass mode (read, not exercised). Revisit: on a release
   that changes caching or that prompt.
 
+## Idle cache and API questions
+
+Paths: `skills/keep-alive/`, `agents/`, `output-styles/`, `tests/test-cache-status.py`
+
+- **The keep-alive skill and the Claude API reference agent live in Tensei and
+  are always on, with no per-user setting.** — they are part of the way of
+  working, and rules kept in one person's instructions do not travel with the
+  plugin. Revisit: if users need to turn either one off. Source:
+  by-carlos/tensei#18
+- **Keep-alive arms only when the session transcript shows a one-hour cache,
+  with no override.** — on a five-minute cache every 50-minute ping rewrites
+  the whole context. Revisit: if Claude Code exposes the cache lifetime to the
+  model directly, or the transcript stops recording it. Source:
+  by-carlos/tensei#18
+- **The ping ceiling counts two cache reads per ping, `(2 - r) / (2r)`.** —
+  the tool call and the reply each read the context. Revisit: if scheduling a
+  wakeup stops needing a second request. Source: by-carlos/tensei#18
+
 ## Legacy install
 
 Paths: `skills/uninstall-legacy/`, `docs/upgrading.md`

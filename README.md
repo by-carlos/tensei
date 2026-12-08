@@ -32,6 +32,8 @@ everything first. See [`docs/upgrading.md`](docs/upgrading.md).
 | `skills/design-record/` | Says where a design's rejected options are recorded, and reads the design-note convention. |
 | `references/designs.md` | The convention for dated design notes, a byte-identical copy from `by-carlos/plan-staged-rollout`. |
 | `skills/uninstall-legacy/` | `/tensei:uninstall-legacy`: removes the old copy-based install. |
+| `skills/keep-alive/` | `/tensei:keep-alive`: pings an idle session so its one-hour prompt cache does not lapse. |
+| `agents/claude-api-reference.md` | A helper that answers Claude API and model questions without loading the large reference into your conversation. |
 
 ## Limits worth knowing
 
