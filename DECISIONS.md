@@ -120,6 +120,14 @@ Paths: `hooks/`, `scripts/claude-with-token`
   them through the Claude home folder (needs a setup script Tensei lacks) and a
   per-user switch per hook. Revisit: if users need to turn one off. Source:
   by-carlos/tensei#19
+- **A session-end hook does its work in the background.** — Claude Code gives a
+  plugin's session-end hooks about 1.5 seconds whatever timeout they set (tested
+  with a sleeping hook), and a GitHub lookup can take longer. Revisit: if the
+  budget starts to follow the hook's timeout. Source: by-carlos/tensei#19
+- **With no yamllint config in reach, the lint hook uses the `relaxed`
+  preset.** — the default preset blocks on a line over 80 characters, which
+  fails ordinary workflow files. Revisit: if real YAML errors get through.
+  Source: by-carlos/tensei#19
 
 ## Legacy install
 

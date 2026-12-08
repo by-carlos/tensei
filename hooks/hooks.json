@@ -43,7 +43,6 @@
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd\" session-end-return-to-main",
-            "timeout": 20,
             "statusMessage": "Returning repo to main..."
           }
         ]

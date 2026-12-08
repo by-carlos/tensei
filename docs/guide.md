@@ -268,23 +268,25 @@ Four small scripts run while the plugin is enabled. There is no setting to turn
 one off on its own. All four need `jq` and do nothing without it; on Windows
 they also need Git Bash.
 
-- **No needless folder change** (`guard-cd`). A shell command that starts by
-  changing into the folder it is already in, or changes folder and then runs
-  `git`, makes Claude Code stop and ask you. The command is refused first, and
-  Claude re-runs it without the `cd`.
+- **No needless folder change** (`guard-cd`). A shell command that changes into
+  the folder it is already in, or changes folder and then runs `git`, makes
+  Claude Code stop and ask you. The command is refused first, and Claude re-runs
+  it without the `cd`.
 - **No questions in code** (`guard-dialog-codes`). A question dialog that names
   things by code, or says "as listed above", is refused and asked again in
   words. Common technical names such as S3 or SHA256 pass; add your own with
   the `PLAIN_DIALOG_ALLOW` environment variable, separated by spaces.
 - **Lint on edit** (`check-lint-on-edit`). Each edited file is checked: Python
   with ruff, shell with shellcheck, Dockerfiles with hadolint, YAML with
-  yamllint. An error goes back to Claude to fix. A linter you have not installed
-  is skipped. Your repository's linter config applies; without one, yamllint's
-  default rules count a line over 80 characters as an error.
+  yamllint. An error goes back to Claude to fix; a lesser finding is passed to
+  Claude as a note. A linter you have not installed is skipped. Your
+  repository's or your own linter config applies. For YAML with no config,
+  yamllint's `relaxed` rules are used, so a long line is not an error.
 - **Back to `main`** (`session-end-return-to-main`). When a session ends on a
   branch whose pull request is merged, or whose remote branch is gone and has no
   pull request, and nothing tracked is uncommitted, the repository is switched
-  to `main`. Anything else is left as it was.
+  to `main`. Anything else is left as it was. It finishes in the background a
+  few seconds after the session ends, and prints nothing.
 
 **`claude-with-token`** is a script, not a hook. It takes the same arguments as
 `claude`. On Windows, when the session has no `CLAUDE_CODE_OAUTH_TOKEN`, it

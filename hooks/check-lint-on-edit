@@ -29,26 +29,23 @@
 #
 # Findings are split by severity, not by tool:
 #   - shellcheck and hadolint report severity in their own JSON output; only
-#     "error" blocks, everything lower (warning/info/style) is printed to
-#     stdout and does not block.
+#     "error" blocks, everything lower (warning/info/style) is passed to
+#     Claude as a note and does not block.
 #   - yamllint exits 1 when an error-level problem is present and 0 otherwise,
 #     warnings included (2 means warnings only under --strict, which this hook
-#     does not pass). Exit 1 blocks; any other exit only prints what yamllint
-#     said, so warnings are reported, not lost.
+#     does not pass). Exit 1 blocks; any other exit only passes on what
+#     yamllint said. With no yamllint config of the repo's or the user's, its
+#     `relaxed` preset is used, so style points such as long lines never block.
 #   - ruff has no severity tiers of its own: `ruff check` blocks on its exit
 #     status (non-zero), never on whether it printed anything -- it prints
 #     "All checks passed!" on a clean file -- and `ruff format --check`
-#     findings are cosmetic and only reported.
+#     findings are cosmetic and only noted.
 # A block prints the finding on stderr and exits 2, which PostToolUse feeds
 # back to Claude as something to fix; a clean or warning-only result exits 0,
-# optionally with the findings on stdout.
+# optionally with the findings as `additionalContext` JSON, because plain
+# stdout from PostToolUse never reaches Claude.
 #
 # Home Assistant's YAML dialect (!include, !secret) is NOT special-cased here.
-# yamllint will misreport those as syntax errors under its default config;
-# the fix is a repo-local .yamllint in the
-# repo that needs it (the "repo-local config is respected" behaviour above
-# already covers this), not a permissive default baked into this script for
-# every repo it runs in.
 #
 # Runs under Git Bash; tool_input.file_path may arrive as a Windows-style
 # C:\... path, so it is normalized to forward slashes before use.
@@ -58,6 +55,29 @@ set -uo pipefail
 block() { # $1 = tool, $2 = finding text
   printf '%s: %s\n' "$1" "$2" >&2
   exit 2
+}
+
+note() { # $1 = finding text Claude should see, without blocking
+  [ -n "$1" ] || return 0
+  jq -n --arg c "$1" \
+    '{hookSpecificOutput:{hookEventName:"PostToolUse",additionalContext:$c}}'
+}
+
+# Does yamllint have a config of its own for a file in folder $1? Mirrors its
+# search: the folder and its parents up to the home folder, then the
+# environment variable and the per-user file. `-d` would override all of them.
+has_yaml_config() {
+  local d name
+  [ -n "${YAMLLINT_CONFIG_FILE:-}" ] && return 0
+  [ -f "${XDG_CONFIG_HOME:-${HOME:-}/.config}/yamllint/config" ] && return 0
+  d=$(cd "$1" && pwd) || return 1
+  while :; do
+    for name in .yamllint .yamllint.yaml .yamllint.yml; do
+      [ -f "$d/$name" ] && return 0
+    done
+    case "$d" in /|"${HOME:-}") return 1 ;; esac
+    d=$(dirname -- "$d")
+  done
 }
 
 # Print the linter to run for $1: its PATH entry, else $HOME/.local/bin/<name>
@@ -107,7 +127,7 @@ case "$lang" in
     [ "$status" -eq 0 ] || block ruff "$findings"
     fmt_findings=$(cd "$dir" && "$ruff" format --check "$base" 2>&1)
     # shellcheck disable=SC2181 # the status of the assignment just above
-    [ "$?" -eq 0 ] || printf '%s\n' "$fmt_findings"
+    [ "$?" -eq 0 ] || note "$fmt_findings"
     ;;
   shell)
     shellcheck=$(find_tool shellcheck) || exit 0
@@ -117,7 +137,7 @@ case "$lang" in
     if [ "${errors:-0}" -gt 0 ]; then
       block shellcheck "$(cd "$dir" && "$shellcheck" "$base" 2>&1)"
     fi
-    printf '%s' "$json" | jq -r '.[] | "\(.file):\(.line):\(.column): [\(.level)] \(.message) (SC\(.code))"' 2>/dev/null
+    note "$(printf '%s' "$json" | jq -r '.[] | "\(.file):\(.line):\(.column): [\(.level)] \(.message) (SC\(.code))"' 2>/dev/null)"
     ;;
   docker)
     hadolint=$(find_tool hadolint) || exit 0
@@ -127,14 +147,16 @@ case "$lang" in
     if [ "${errors:-0}" -gt 0 ]; then
       block hadolint "$(cd "$dir" && "$hadolint" "$base" 2>&1)"
     fi
-    printf '%s' "$json" | jq -r '.[] | "\(.file):\(.line): [\(.level)] \(.code) \(.message)"' 2>/dev/null
+    note "$(printf '%s' "$json" | jq -r '.[] | "\(.file):\(.line): [\(.level)] \(.code) \(.message)"' 2>/dev/null)"
     ;;
   yaml)
     yamllint=$(find_tool yamllint) || exit 0
-    output=$(cd "$dir" && "$yamllint" "$base" 2>&1)
+    preset=()
+    has_yaml_config "$dir" || preset=(-d relaxed)
+    output=$(cd "$dir" && "$yamllint" ${preset[@]+"${preset[@]}"} "$base" 2>&1)
     status=$?
     [ "$status" -eq 1 ] && block yamllint "$output"
-    [ -n "$output" ] && printf '%s\n' "$output"
+    note "$output"
     ;;
 esac
 

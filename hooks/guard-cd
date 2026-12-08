@@ -51,17 +51,23 @@ reason=$(printf '%s' "$input" | jq -r '
     | sub("/+$"; "")
     | ascii_downcase;
   def absolute: test("^([a-zA-Z]:|/)");
+  # The target of each `cd` that starts a command and is followed by $next.
+  def cds($next): scan("(?:^|[;&|(\\n])\\s*cd\\s+(\"[^\"]*\"|\u0027[^\u0027]*\u0027|[^\\s;&|)]+)\\s*(?:" + $next + ")") | .[0];
 
   (.cwd // "" | norm) as $cwd
   | (.tool_input.command // "") as $cmd
   | if $cwd == "" or $cmd == "" then empty else
-      # Every `cd <target>` that starts a command and is followed by another
-      # command (&&, ;, ||, |). A lone `cd X` persists and never prompts.
-      [ $cmd | scan("(?:^|[;&|(\\n])\\s*cd\\s+(\"[^\"]*\"|\u0027[^\u0027]*\u0027|[^\\s;&|)]+)\\s*(?:&&|;|\\|\\||\\|)") | .[0] ] as $targets
+      # A `cd` followed by another command: &&, ;, ||, | or a new line. A lone
+      # `cd X` persists and never prompts. New lines inside a heredoc body are
+      # not command breaks, so that last form is only read up to the first `<<`.
+      [ ($cmd | cds("&&|;|\\|\\||\\|")),
+        ($cmd | split("<<")[0] | cds("\\n(?=\\s*\\S)")) ] as $targets
       | if ($targets | length) == 0 then empty else
           [ $targets[]
-            | (if (. | gsub("^[\"\u0027]|[\"\u0027]$"; "") | absolute) then norm
-               else ($cwd + "/" + .) | norm end) ] as $resolved
+            | gsub("^[\"\u0027]|[\"\u0027]$"; "")
+            | sub("^\\$(?:PWD|\\{PWD\\})(?=/|$)"; $cwd)
+            | (if absolute then . else $cwd + "/" + . end)
+            | norm ] as $resolved
           | ($cmd | test("(?:^|[\\s;&|(])git(?:\\s|$)")) as $git
           | if any($resolved[]; . == $cwd) then
               "same:" + $targets[0]
