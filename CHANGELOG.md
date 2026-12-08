@@ -11,6 +11,8 @@ daikenja release that carried them, and have no tags in this repository.
 
 ## [0.7.0] - 2026-12-08
 
+**Codename:** Tensura 2
+
 ### Added
 
 - **Finished work closes in one pass.** When checked work is headed for a pull
