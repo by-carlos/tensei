@@ -42,7 +42,8 @@ paths, email addresses, tokens, or raw log pastes.
    version file. Right after a release there is no `## [Unreleased]` heading:
    add it above the newest version. CI (`tests/check-changelog.py`) fails a
    pull request that edits a released section, or changes a shipped path
-   (`output-styles/`, `skills/`, `references/`, the plugin manifest) with no
+   (`output-styles/`, `skills/`, `agents/`, `references/`, the plugin
+   manifest) with no
    new entry. A line `Changelog-override: <reason>` in the pull request
    description lets an intended exception through.
 4. **Add an upgrade note** under `## [Unreleased]` in
@@ -73,8 +74,9 @@ on an up-to-date branch. No approving review is required.
 - **gitleaks** scans the full history for secrets, with historical findings
   baselined in `.gitleaks-baseline.json`.
 - **validate** runs `claude plugin validate .`, `tests/check-plugin.py` (the
-  forced style, workflow YAML, and the lens-file route) and
-  `tests/check-vendored.py` (the vendored pins).
+  forced style, workflow YAML, and the lens-file route),
+  `tests/check-vendored.py` (the vendored pins) and
+  `tests/test-cache-status.py` (the keep-alive skill's cache script).
 
 `.github/workflows/vendored-drift.yml` checks the vendored copies against
 upstream daily.
@@ -91,6 +93,10 @@ python tests/check-plugin.py
 
 ```bash
 python tests/check-vendored.py
+```
+
+```bash
+python tests/test-cache-status.py
 ```
 
 ## Development

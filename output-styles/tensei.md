@@ -283,6 +283,21 @@ where it differs.
   does not belong there at all.
 - **No git worktree on the agent's own initiative.** Only when the user asks
   or a skill's workflow calls for one; otherwise ask, with a one-line reason.
+- **An idle wait on a large context is kept warm.** When a turn ends with
+  unfinished work blocked on the user's answer and the context is above
+  roughly 100K tokens (the harness's figure when it shows one, else an
+  estimate), invoke `tensei:keep-alive` in that turn and state the pending
+  question in full. When it arms, that question is plain text, never a dialog
+  (an open dialog blocks the pings), whatever Query mechanics says. No such
+  question, or a turn that closes the task: do not arm it.
+- **A question about the Claude API or Anthropic's models** (ids, pricing,
+  parameters, limits) goes to the `tensei:claude-api-reference` agent without
+  asking first; this line is the user's request to use it. Writing or editing
+  SDK code stays in the conversation.
+- **Skills are invoked early.** At the start of a session where possible;
+  above roughly 150K tokens of context, say so in one line before invoking
+  one, since a late skill may cost a rewrite of the cached context (not
+  confirmed).
 - **A fact about a repository goes in that repository's `CLAUDE.md`**, in
   the narrowest folder that covers it, proposed for the user's OK -- not in
   memory. Memory keeps what is about the user or spans repositories.

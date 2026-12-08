@@ -55,6 +55,8 @@ jobs:
         run: python tests/check-plugin.py
       - name: check vendored copies
         run: python tests/check-vendored.py
+      - name: test the keep-alive cache script
+        run: python tests/test-cache-status.py
       - name: check the changelog against the base branch
         if: github.event_name == 'pull_request'
         env:

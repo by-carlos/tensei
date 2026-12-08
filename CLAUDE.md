@@ -154,8 +154,8 @@ the public-repo scrub list, the show-before-filing gate and the date rule.
   `python tests/check-vendored.py --resync`. `ci.yml` checks the pins on every
   push, and `vendored-drift.yml` checks upstream daily.
 - **Three file-location categories:**
-  - **`output-styles/`, `skills/` and `references/` ship to users** and Claude
-    Code loads them. Never put contributor-facing instructions there.
+  - **`output-styles/`, `skills/`, `agents/` and `references/` ship to users**
+    and Claude Code loads them. Never put contributor-facing instructions there.
   - **`docs/` ships but is not loaded**; it is for people reading the repo.
   - **`.claude/` is for people working on this repo** and ships nothing.
 - **User docs move with the change.** The README is a landing page; the
