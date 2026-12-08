@@ -18,6 +18,19 @@ daikenja release that carried them, and have no tags in this repository.
   the branch is pushed, the pull request opened, CI watched without asking,
   and the merge asked about once, when the checks pass. A push or pull request
   that needs your yes gets one question for both.
+- **Idle waits are kept warm.** A new `/tensei:keep-alive` skill pings an idle
+  session so its prompt cache does not lapse, and the output style arms it
+  when a turn ends blocked on your answer with a large conversation. It runs
+  only on a one-hour cache, stops at the break-even point and stops on your
+  next message. A second rule has skills invoked early.
+- **A Claude API reference helper.** The `tensei:claude-api-reference` agent
+  answers API and model questions without loading the large reference into the
+  conversation, and the output style sends such questions to it.
+- **Hooks that enforce the rules as the agent works.** Four are always on: one
+  refuses a `cd` that would make Claude Code ask for approval, one refuses a
+  question dialog that asks in codes, one lints each edited file, and one moves
+  a repository back to `main` when a session ends on a finished branch. A
+  `claude-with-token` script runs the CLI with a long-lived token loaded.
 
 ## [0.6.0] - 2026-12-07
 

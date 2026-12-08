@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# PreToolUse guard on AskUserQuestion: refuse a dialog that asks in codes.
+#
+#   header contains a code (S14, D-029, SEC-031)                       -> deny
+#   question / option label / option description has a BARE code       -> deny
+#   ... or points elsewhere ("listed above", "decision 5", "item 3")   -> deny
+#   anything else, or anything this script cannot parse                -> allow
+#
+# "Bare" means a code with no name in words right beside it. Tensei's
+# cold-read test asks for the name first and the code in brackets after it --
+# "the stage that finalises engineering's rules (S14)" -- but the reverse
+# order reads just as well cold, so "SEC-011 (worker permissions)" and
+# "E1 — Champagne" pass too. A code standing in for a name does not. The header gets no such allowance: it is at most 12
+# characters, too short to hold a name AND a code, so a code there is always
+# the whole label.
+#
+# PR and issue numbers (#448) are never flagged, header included: merge and
+# filing dialogs carry them next to a plain-language description, and flagging
+# them would deny most of those dialogs for little gain. "Stage N" is not
+# flagged either: it names a phase far more often than it points back at one,
+# and the stage code form (S14) is still caught.
+#
+# Why a hook, when Tensei already says all this: a coded dialog is answered by
+# clicking, so a misunderstanding is not caught until later. PreToolUse runs
+# before the dialog is shown, so a denial here means the user never sees the
+# coded version; the model reads the reason and asks again.
+#
+# Fail-OPEN: this is a readability lint, not a safety gate. A missing jq, a
+# malformed payload or a regex error must never stop a question from being
+# asked, so every failure path is a silent allow.
+#
+# Common technical names that happen to look like codes (S3, EC2, P0-P4, Q1-Q4,
+# SHA256, UTF-8...) are allowed. Extra names can be added per machine with
+# PLAIN_DIALOG_ALLOW, a space-separated list (PLAIN_DIALOG_ALLOW="AZ104 T4G").
+
+set -uo pipefail
+
+input=$(cat)
+command -v jq >/dev/null 2>&1 || exit 0
+
+extra_allow="${PLAIN_DIALOG_ALLOW:-}"
+
+reason=$(printf '%s' "$input" | jq -r --arg extra "$extra_allow" '
+  def allowlist:
+    ["S3","EC2","P0","P1","P2","P3","P4","Q1","Q2","Q3","Q4","MD5","SHA1",
+     "SHA256","SHA512","UTF8","UTF-8","UTF16","UTF-16","HTTP2","HTTP3","B2B",
+     "B2C","H1","H2","H3","L1","L2","L3","OS2","PS1","PS5","X11","TLS1","IE11",
+     "K8S","WSL1","WSL2","ARM64","AMD64","X64","X86"] + ($extra | split(" ") | map(select(. != "")));
+  def keep: map(select(. as $t | allowlist | index($t) | not));
+  def codes:                       # ledger / stage / rule codes
+    [scan("(?<![A-Za-z0-9_.#-])[A-Z]{1,5}-?[0-9]{1,4}(?![A-Za-z0-9_.-])")] | keep;
+  def unbracketed:                 # a code with its name right after it in
+    gsub("[A-Z]{1,5}-?[0-9]{1,4}\\s*(?=[(\\[])"; "")                # brackets,
+    | gsub("\\([^)]*\\)|\\[[^\\]]*\\]"; "")                         # (...) and [...]
+    | gsub("[A-Z]{1,5}-?[0-9]{1,4}\\s*[—–:]\\s*(?=[A-Za-z])"; "");  # spans, and a code
+                                   # used as a key before its name ("E1 — Champagne")
+  def pointers:                    # references that send the reader elsewhere
+    [scan("(?i)\\b(?:listed above|(?:the )?points? above|see above|as above|(?:item|decision|point|question|finding) [0-9]+)\\b")];
+
+  [ .tool_input.questions[]? as $q
+    | ( ($q.header // "") | codes | map("header \"\($q.header)\" uses \(.)") ),
+      ( [ ($q.question // ""),
+          ($q.options[]? | .label // "", .description // "") ]
+        | map(select(. != ""))
+        | map( . as $s
+               | (($s | unbracketed | codes) + ($s | pointers))
+               | map("\"\(.)\" in: \($s | .[0:80])") )
+        | add // [] )
+  ]
+  | add // []
+  | unique
+  | if length == 0 then empty else join("; ") end
+' 2>/dev/null) || exit 0
+
+[ -n "$reason" ] || exit 0
+
+msg="This dialog asks in codes or points elsewhere, so a reader coming back cold cannot answer it (tensei cold-read test). Found: ${reason}. Rewrite it: the header is a plain phrase; name each thing in words with any code in brackets after it; restate anything that says 'above' or 'decision N'; each option says what changes if picked. Then ask again."
+
+jq -n --arg r "$msg" \
+  '{hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:"deny",permissionDecisionReason:$r}}' \
+  2>/dev/null || exit 0
+exit 0

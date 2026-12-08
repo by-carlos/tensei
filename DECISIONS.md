@@ -92,6 +92,43 @@ Paths: `output-styles/`
   effort, outside bypass mode (read, not exercised). Revisit: on a release
   that changes caching or that prompt.
 
+## Idle cache and API questions
+
+Paths: `skills/keep-alive/`, `agents/`, `output-styles/`, `tests/test-cache-status.py`
+
+- **The keep-alive skill and the Claude API reference agent live in Tensei and
+  are always on, with no per-user setting.** — they are part of the way of
+  working, and rules kept in one person's instructions do not travel with the
+  plugin. Revisit: if users need to turn either one off. Source:
+  by-carlos/tensei#18
+- **Keep-alive arms only when the session transcript shows a one-hour cache,
+  with no override.** — on a five-minute cache every 50-minute ping rewrites
+  the whole context. Revisit: if Claude Code exposes the cache lifetime to the
+  model directly, or the transcript stops recording it. Source:
+  by-carlos/tensei#18
+- **The ping ceiling counts two cache reads per ping, `(2 - r) / (2r)`.** —
+  the tool call and the reply each read the context. Revisit: if scheduling a
+  wakeup stops needing a second request. Source: by-carlos/tensei#18
+
+## Hooks
+
+Paths: `hooks/`, `scripts/claude-with-token`
+
+- **The guard, lint and session-end hooks and the token script ship in Tensei,
+  and the hooks are always on, with no per-user setting.** — the rules they
+  enforce are only partly followed when written down alone. Rejected: wiring
+  them through the Claude home folder (needs a setup script Tensei lacks) and a
+  per-user switch per hook. Revisit: if users need to turn one off. Source:
+  by-carlos/tensei#19
+- **A session-end hook does its work in the background.** — Claude Code gives a
+  plugin's session-end hooks about 1.5 seconds whatever timeout they set (tested
+  with a sleeping hook), and a GitHub lookup can take longer. Revisit: if the
+  budget starts to follow the hook's timeout. Source: by-carlos/tensei#19
+- **With no yamllint config in reach, the lint hook uses the `relaxed`
+  preset.** — the default preset blocks on a line over 80 characters, which
+  fails ordinary workflow files. Revisit: if real YAML errors get through.
+  Source: by-carlos/tensei#19
+
 ## Legacy install
 
 Paths: `skills/uninstall-legacy/`, `docs/upgrading.md`

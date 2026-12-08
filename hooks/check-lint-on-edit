@@ -1,0 +1,163 @@
+#!/usr/bin/env bash
+# PostToolUse hook: deterministic lint gate for Edit/Write.
+#
+# Why this exists: a model doing a best-effort read-through is the only thing
+# that today catches an obviously broken edit to a live-system file (an
+# unquoted shell variable, a malformed Dockerfile instruction, invalid YAML).
+# That check is probabilistic and opt-in. This hook is deterministic, free,
+# and runs on every edit without anyone remembering to ask for it.
+#
+# Dispatch is by the edited file's extension, or its shebang when the name
+# carries none:
+#
+#   .py                        -> ruff check, then ruff format --check
+#   .sh / .bash / sh shebang   -> shellcheck
+#   Dockerfile*                -> hadolint
+#   .yml / .yaml               -> yamllint
+#   anything else              -> exit 0 immediately, no output
+#
+# Each linter is looked up on PATH first, then in $HOME/.local/bin, where pipx
+# and `pip install --user` put it on both Windows and Linux. That folder is on
+# PATH only for shells started after it existed (on Debian, login shells), so
+# a Claude Code session started from another shell would otherwise miss a
+# linter that is installed. A linter found in neither place is a silent skip
+# (exit 0), never a failure -- this hook must never block an edit because a
+# tool isn't installed. Repo-local linter config (pyproject.toml/ruff.toml,
+# .shellcheckrc, .hadolint.yaml, .yamllint) is picked up because each linter
+# runs from the edited file's own directory, which is where every one of them
+# starts its own upward search.
+#
+# Findings are split by severity, not by tool:
+#   - shellcheck and hadolint report severity in their own JSON output; only
+#     "error" blocks, everything lower (warning/info/style) is passed to
+#     Claude as a note and does not block.
+#   - yamllint exits 1 when an error-level problem is present and 0 otherwise,
+#     warnings included (2 means warnings only under --strict, which this hook
+#     does not pass). Exit 1 blocks; any other exit only passes on what
+#     yamllint said. With no yamllint config of the repo's or the user's, its
+#     `relaxed` preset is used, so style points such as long lines never block.
+#   - ruff has no severity tiers of its own: `ruff check` blocks on its exit
+#     status (non-zero), never on whether it printed anything -- it prints
+#     "All checks passed!" on a clean file -- and `ruff format --check`
+#     findings are cosmetic and only noted.
+# A block prints the finding on stderr and exits 2, which PostToolUse feeds
+# back to Claude as something to fix; a clean or warning-only result exits 0,
+# optionally with the findings as `additionalContext` JSON, because plain
+# stdout from PostToolUse never reaches Claude.
+#
+# Home Assistant's YAML dialect (!include, !secret) is NOT special-cased here.
+#
+# Runs under Git Bash; tool_input.file_path may arrive as a Windows-style
+# C:\... path, so it is normalized to forward slashes before use.
+
+set -uo pipefail
+
+block() { # $1 = tool, $2 = finding text
+  printf '%s: %s\n' "$1" "$2" >&2
+  exit 2
+}
+
+note() { # $1 = finding text Claude should see, without blocking
+  [ -n "$1" ] || return 0
+  jq -n --arg c "$1" \
+    '{hookSpecificOutput:{hookEventName:"PostToolUse",additionalContext:$c}}'
+}
+
+# Does yamllint have a config of its own for a file in folder $1? Mirrors its
+# search: the folder and its parents up to the home folder, then the
+# environment variable and the per-user file. `-d` would override all of them.
+has_yaml_config() {
+  local d name
+  [ -n "${YAMLLINT_CONFIG_FILE:-}" ] && return 0
+  [ -f "${XDG_CONFIG_HOME:-${HOME:-}/.config}/yamllint/config" ] && return 0
+  d=$(cd "$1" && pwd) || return 1
+  while :; do
+    for name in .yamllint .yamllint.yaml .yamllint.yml; do
+      [ -f "$d/$name" ] && return 0
+    done
+    case "$d" in /|"${HOME:-}") return 1 ;; esac
+    d=$(dirname -- "$d")
+  done
+}
+
+# Print the linter to run for $1: its PATH entry, else $HOME/.local/bin/<name>
+# (with .exe on Windows). Prints nothing and returns 1 when neither exists.
+find_tool() {
+  local found
+  found=$(command -v "$1" 2>/dev/null) && { printf '%s' "$found"; return 0; }
+  for found in "${HOME:-}/.local/bin/$1" "${HOME:-}/.local/bin/$1.exe"; do
+    [ -n "${HOME:-}" ] && [ -f "$found" ] && [ -x "$found" ] && { printf '%s' "$found"; return 0; }
+  done
+  return 1
+}
+
+input=$(cat)
+raw_path=$(printf '%s' "$input" | jq -r '.tool_input.file_path // empty' 2>/dev/null)
+[ -n "$raw_path" ] || exit 0
+
+# shellcheck disable=SC1003 # a literal backslash for tr, not a quoting slip
+file=$(printf '%s' "$raw_path" | tr '\\' '/')
+[ -f "$file" ] || exit 0
+
+dir=$(dirname -- "$file")
+base=$(basename -- "$file")
+
+lang=""
+case "$base" in
+  *.py) lang="python" ;;
+  *.sh|*.bash) lang="shell" ;;
+  Dockerfile*) lang="docker" ;;
+  *.yml|*.yaml) lang="yaml" ;;
+  *.*) exit 0 ;;                # has an extension, just not one we handle
+  *)
+    first_line=$(head -n 1 -- "$file" 2>/dev/null)
+    if [[ "$first_line" =~ ^#\!.*(/|[[:space:]])(sh|bash|dash|ksh)([[:space:]]|$) ]]; then
+      lang="shell"
+    else
+      exit 0
+    fi
+    ;;
+esac
+
+case "$lang" in
+  python)
+    ruff=$(find_tool ruff) || exit 0
+    findings=$(cd "$dir" && "$ruff" check "$base" 2>&1)
+    status=$?
+    [ "$status" -eq 0 ] || block ruff "$findings"
+    fmt_findings=$(cd "$dir" && "$ruff" format --check "$base" 2>&1)
+    # shellcheck disable=SC2181 # the status of the assignment just above
+    [ "$?" -eq 0 ] || note "$fmt_findings"
+    ;;
+  shell)
+    shellcheck=$(find_tool shellcheck) || exit 0
+    json=$(cd "$dir" && "$shellcheck" --format=json "$base" 2>/dev/null)
+    [ -n "$json" ] && [ "$json" != "[]" ] || exit 0
+    errors=$(printf '%s' "$json" | jq -r '[.[] | select(.level=="error")] | length' 2>/dev/null)
+    if [ "${errors:-0}" -gt 0 ]; then
+      block shellcheck "$(cd "$dir" && "$shellcheck" "$base" 2>&1)"
+    fi
+    note "$(printf '%s' "$json" | jq -r '.[] | "\(.file):\(.line):\(.column): [\(.level)] \(.message) (SC\(.code))"' 2>/dev/null)"
+    ;;
+  docker)
+    hadolint=$(find_tool hadolint) || exit 0
+    json=$(cd "$dir" && "$hadolint" --format json "$base" 2>/dev/null)
+    [ -n "$json" ] && [ "$json" != "[]" ] || exit 0
+    errors=$(printf '%s' "$json" | jq -r '[.[] | select(.level=="error")] | length' 2>/dev/null)
+    if [ "${errors:-0}" -gt 0 ]; then
+      block hadolint "$(cd "$dir" && "$hadolint" "$base" 2>&1)"
+    fi
+    note "$(printf '%s' "$json" | jq -r '.[] | "\(.file):\(.line): [\(.level)] \(.code) \(.message)"' 2>/dev/null)"
+    ;;
+  yaml)
+    yamllint=$(find_tool yamllint) || exit 0
+    preset=()
+    has_yaml_config "$dir" || preset=(-d relaxed)
+    output=$(cd "$dir" && "$yamllint" ${preset[@]+"${preset[@]}"} "$base" 2>&1)
+    status=$?
+    [ "$status" -eq 1 ] && block yamllint "$output"
+    note "$output"
+    ;;
+esac
+
+exit 0
