@@ -20,7 +20,7 @@ releases appear in the changelog and not here.
   can make it for you, and whether it is reversible.
 - The bracketed headings mirror `CHANGELOG.md`'s shape but are not links.
 
-## [Unreleased]
+## [0.7.0] - 2026-12-08
 
 ### Hooks you installed by hand now ship with the plugin
 
