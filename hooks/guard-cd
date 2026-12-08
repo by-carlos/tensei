@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# PreToolUse guard on Bash: refuse a `cd` that would make Claude Code prompt.
+#
+#   cd <the folder the shell is already in> && ...           -> deny (drop it)
+#   cd <any other folder> && ... git ...                     -> deny (git -C)
+#   a lone `cd X`, cd followed by commands with no git, or
+#   anything this script cannot parse                        -> allow
+#
+# Why: Claude Code asks for approval when a command changes directory and then
+# may run git, because git would pick up that folder's hooks and config
+# (https://code.claude.com/docs/en/permissions#read-only-commands). No
+# allowlist entry or permission mode switches that prompt off, so each one
+# interrupts the user for nothing. A `cd` into the folder the shell already
+# uses does nothing, yet still counts as a directory change. PreToolUse runs
+# before the permission check, so a denial here means the prompt never appears;
+# the model reads the reason and re-runs the command without the `cd`.
+#
+# What it cannot see: a `cd` into ANOTHER folder followed by a script that runs
+# git internally (no literal `git` in the command). That still prompts. Denying
+# every compound `cd` would block legitimate work in subfolders, so this hook
+# does not.
+#
+# Fail-OPEN, like the dialog guard: this saves prompts, it is not a safety
+# gate. A missing jq or a payload it cannot parse is a silent allow.
+
+set -uo pipefail
+
+input=$(cat)
+
+# Cheapest bail-out, before any jq: a command with no "cd" anywhere in the
+# payload cannot start with `cd <target> &&`. This hook runs on every Bash call
+# and a jq spawn is slow on Windows. A false hit (cdrom, abcd) just falls
+# through to the real parse below, and so does any payload with a JSON \uXXXX
+# escape, which can spell the letters (c\u0064) without a raw "cd".
+case "$input" in
+  *cd*|*'\u'*) ;;
+  *) exit 0 ;;
+esac
+
+command -v jq >/dev/null 2>&1 || exit 0
+
+reason=$(printf '%s' "$input" | jq -r '
+  # Windows paths in every spelling the Bash tool sees: C:\x, C:/x, c:/x,
+  # /c/x, quoted, trailing slash. Compared case-insensitively, as NTFS does.
+  def norm:
+    gsub("^[\"\u0027]|[\"\u0027]$"; "")
+    | gsub("\\\\"; "/")
+    | sub("^/(?<d>[a-zA-Z])/"; "\(.d):/")
+    | sub("^/(?<d>[a-zA-Z])$"; "\(.d):/")
+    | gsub("/\\./"; "/") | sub("/\\.$"; "")
+    | sub("/+$"; "")
+    | ascii_downcase;
+  def absolute: test("^([a-zA-Z]:|/)");
+
+  (.cwd // "" | norm) as $cwd
+  | (.tool_input.command // "") as $cmd
+  | if $cwd == "" or $cmd == "" then empty else
+      # Every `cd <target>` that starts a command and is followed by another
+      # command (&&, ;, ||, |). A lone `cd X` persists and never prompts.
+      [ $cmd | scan("(?:^|[;&|(\\n])\\s*cd\\s+(\"[^\"]*\"|\u0027[^\u0027]*\u0027|[^\\s;&|)]+)\\s*(?:&&|;|\\|\\||\\|)") | .[0] ] as $targets
+      | if ($targets | length) == 0 then empty else
+          [ $targets[]
+            | (if (. | gsub("^[\"\u0027]|[\"\u0027]$"; "") | absolute) then norm
+               else ($cwd + "/" + .) | norm end) ] as $resolved
+          | ($cmd | test("(?:^|[\\s;&|(])git(?:\\s|$)")) as $git
+          | if any($resolved[]; . == $cwd) then
+              "same:" + $targets[0]
+            elif $git then
+              "git:" + $targets[0]
+            else empty end
+        end
+    end
+' 2>/dev/null) || exit 0
+
+[ -n "$reason" ] || exit 0
+
+kind=${reason%%:*}
+target=${reason#*:}
+
+if [ "$kind" = "same" ]; then
+  msg="The shell is already in ${target}, so this \`cd\` does nothing, but Claude Code still treats it as a directory change and asks the user to approve the command (it may run git with that folder's hooks). Drop the \`cd ${target} &&\` prefix and run the rest of the command as it is. Never \`cd\` in a Bash call, not even into the current folder."
+else
+  msg="A \`cd\` followed by \`git\` always makes Claude Code ask the user for approval, whatever the allowlist says. Re-run it without the \`cd\`: \`git -C ${target} ...\` for git, and absolute paths for everything else."
+fi
+
+jq -n --arg r "$msg" \
+  '{hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:"deny",permissionDecisionReason:$r}}' \
+  2>/dev/null || exit 0
+exit 0

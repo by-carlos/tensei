@@ -20,6 +20,32 @@ releases appear in the changelog and not here.
   can make it for you, and whether it is reversible.
 - The bracketed headings mirror `CHANGELOG.md`'s shape but are not links.
 
+## [Unreleased]
+
+### Hooks you installed by hand now ship with the plugin
+
+**What changed.** Four hooks and one script now come with the plugin. If you
+copied earlier versions into your Claude folder yourself, you have them as
+`hooks/cd-guard.sh`, `hooks/plain-dialog-guard.sh`, `hooks/lint-on-edit.sh`,
+`hooks/return-to-main.sh` and `scripts/claude-cli.sh` under `~/.claude/`, with
+the four hooks listed in `~/.claude/settings.json`.
+
+**If you do nothing.** Each hook runs twice: your copy and the plugin's. A
+refusal is reported twice, an edited file is linted twice, and your copies stop
+getting fixes.
+
+**The change.** Delete the four `settings.json` entries under `hooks` whose
+command names one of those files, then delete the five files. The script is now
+`scripts/claude-with-token` inside the plugin, so point anything that called
+`claude-cli.sh` at it. If another tool installs the copies for you, remove them
+there too, or it puts them back.
+
+**A skill cannot make it for you.** Edit the file and delete the copies by
+hand.
+
+**Reversible.** Yes, if you keep a copy of the files and the `settings.json`
+entries before deleting them.
+
 ## [0.4.0] - 2026-12-03
 
 ### Moving from `/daikenja:tensei` to this plugin

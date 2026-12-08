@@ -153,9 +153,19 @@ the public-repo scrub list, the show-before-filing gate and the date rule.
   pinned in `tests/vendored.json`. Never edit them here; re-sync them with
   `python tests/check-vendored.py --resync`. `ci.yml` checks the pins on every
   push, and `vendored-drift.yml` checks upstream daily.
+- **Hook and script names say what they do:**
+  - `guard-<what it refuses>`: runs before a tool call and can block it.
+  - `check-<what>`: runs after a tool call.
+  - `session-<event>-<what>`: runs on a session lifecycle event.
+  - Anything else: the tool wrapped, plus what it adds (`claude-with-token`).
+
+  Hook scripts take no file extension, and each is wired in `hooks/hooks.json`
+  through `hooks/run-hook.cmd`.
 - **Three file-location categories:**
-  - **`output-styles/`, `skills/`, `agents/` and `references/` ship to users**
-    and Claude Code loads them. Never put contributor-facing instructions there.
+  - **`output-styles/`, `skills/`, `agents/`, `hooks/` and `references/` ship
+    to users** and Claude Code loads them. `scripts/claude-with-token` ships
+    too; the other files in `scripts/` are release tooling. Never put
+    contributor-facing instructions in what ships.
   - **`docs/` ships but is not loaded**; it is for people reading the repo.
   - **`.claude/` is for people working on this repo** and ships nothing.
 - **User docs move with the change.** The README is a landing page; the
