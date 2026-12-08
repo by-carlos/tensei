@@ -26,6 +26,11 @@ daikenja release that carried them, and have no tags in this repository.
 - **A Claude API reference helper.** The `tensei:claude-api-reference` agent
   answers API and model questions without loading the large reference into the
   conversation, and the output style sends such questions to it.
+- **Hooks that enforce the rules as the agent works.** Four are always on: one
+  refuses a `cd` that would make Claude Code ask for approval, one refuses a
+  question dialog that asks in codes, one lints each edited file, and one moves
+  a repository back to `main` when a session ends on a finished branch. A
+  `claude-with-token` script runs the CLI with a long-lived token loaded.
 
 ## [0.6.0] - 2026-12-07
 

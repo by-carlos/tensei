@@ -262,12 +262,45 @@ pull request the work belongs to, or a decision log you already keep.
 Your own `CLAUDE.md` still wins wherever the two differ. The full text is
 [`output-styles/tensei.md`](../output-styles/tensei.md).
 
+## Hooks: rules that enforce themselves
+
+Four small scripts run while the plugin is enabled. There is no setting to turn
+one off on its own. All four need `jq` and do nothing without it; on Windows
+they also need Git Bash.
+
+- **No needless folder change** (`guard-cd`). A shell command that changes into
+  the folder it is already in, or changes folder and then runs `git`, makes
+  Claude Code stop and ask you. The command is refused first, and Claude re-runs
+  it without the `cd`.
+- **No questions in code** (`guard-dialog-codes`). A question dialog that names
+  things by code, or says "as listed above", is refused and asked again in
+  words. Common technical names such as S3 or SHA256 pass; add your own with
+  the `PLAIN_DIALOG_ALLOW` environment variable, separated by spaces.
+- **Lint on edit** (`check-lint-on-edit`). Each edited file is checked: Python
+  with ruff, shell with shellcheck, Dockerfiles with hadolint, YAML with
+  yamllint. An error goes back to Claude to fix; a lesser finding is passed to
+  Claude as a note. A linter you have not installed is skipped. Your
+  repository's or your own linter config applies. For YAML with no config,
+  yamllint's `relaxed` rules are used, so a long line is not an error.
+- **Back to `main`** (`session-end-return-to-main`). When a session ends on a
+  branch whose pull request is merged, or whose remote branch is gone and has no
+  pull request, and nothing tracked is uncommitted, the repository is switched
+  to `main`. Anything else is left as it was. It finishes in the background a
+  few seconds after the session ends, and prints nothing.
+
+**`claude-with-token`** is a script, not a hook. It takes the same arguments as
+`claude`. On Windows, when the session has no `CLAUDE_CODE_OAUTH_TOKEN`, it
+loads the long-lived token (minted by `claude setup-token`) from your user
+environment variables. It is in the plugin's `scripts/` folder and is not put
+on your `PATH`.
+
 ## Turn it on, update it, turn it off
 
 **On.** Install the `tensei` plugin from the `by-carlos/claude-plugins`
 catalog and start a new session. Tensei is an output style the plugin forces
-on while it is enabled: it needs no other setup and writes nothing to your
-computer.
+on while it is enabled: it needs no other setup and installs no files on your
+computer. The one thing it changes without being asked is switching a finished
+branch back to `main` when a session ends (see the hooks above).
 
 **Updates.** The text goes with every request straight from the installed
 plugin, so a plugin update is a Tensei update. There is no copy to refresh and

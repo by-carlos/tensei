@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# claude-with-token -- run the `claude` CLI with a long-lived token loaded.
+#
+# Why: on Windows the CLI can authenticate through the CLAUDE_CODE_OAUTH_TOKEN
+# user environment variable, a long-lived token minted by `claude setup-token`,
+# but a Claude desktop-app session does not carry it. Without it the CLI falls
+# back to its stored credentials, which may have expired, and reports that it
+# is not logged in. This script loads the token so nobody has to by hand.
+#
+# Usage: exactly like `claude`:
+#
+#   claude-with-token -p "..." --model sonnet
+#   claude-with-token auth status
+#
+# Resolution order:
+#   1. CLAUDE_CODE_OAUTH_TOKEN already in the environment -- used as is, so a
+#      caller (a bot, a test) can still pass its own token.
+#   2. Otherwise, on Windows, read it from the user-scope environment variable.
+#   3. Otherwise run `claude` unchanged and let it report its own auth state.
+# The token is never printed: it goes straight into this process's environment.
+#
+# The token lookup is Windows only. On Linux sign in once with `claude auth
+# login`; the CLI uses that stored login. A token already in the environment is
+# still used as is; the script reads no file for one.
+
+set -uo pipefail
+
+if [ -z "${CLAUDE_CODE_OAUTH_TOKEN:-}" ] && command -v powershell.exe >/dev/null 2>&1; then
+  token=$(powershell.exe -NoProfile -NonInteractive -Command \
+    "[Environment]::GetEnvironmentVariable('CLAUDE_CODE_OAUTH_TOKEN','User')" 2>/dev/null \
+    | tr -d '\r\n')
+  if [ -n "$token" ]; then
+    export CLAUDE_CODE_OAUTH_TOKEN="$token"
+  else
+    printf 'claude-with-token: CLAUDE_CODE_OAUTH_TOKEN is not set at Windows user scope; running claude without it\n' >&2
+  fi
+  unset token
+fi
+
+exec claude "$@"

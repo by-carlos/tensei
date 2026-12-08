@@ -110,6 +110,25 @@ Paths: `skills/keep-alive/`, `agents/`, `output-styles/`, `tests/test-cache-stat
   the tool call and the reply each read the context. Revisit: if scheduling a
   wakeup stops needing a second request. Source: by-carlos/tensei#18
 
+## Hooks
+
+Paths: `hooks/`, `scripts/claude-with-token`
+
+- **The guard, lint and session-end hooks and the token script ship in Tensei,
+  and the hooks are always on, with no per-user setting.** — the rules they
+  enforce are only partly followed when written down alone. Rejected: wiring
+  them through the Claude home folder (needs a setup script Tensei lacks) and a
+  per-user switch per hook. Revisit: if users need to turn one off. Source:
+  by-carlos/tensei#19
+- **A session-end hook does its work in the background.** — Claude Code gives a
+  plugin's session-end hooks about 1.5 seconds whatever timeout they set (tested
+  with a sleeping hook), and a GitHub lookup can take longer. Revisit: if the
+  budget starts to follow the hook's timeout. Source: by-carlos/tensei#19
+- **With no yamllint config in reach, the lint hook uses the `relaxed`
+  preset.** — the default preset blocks on a line over 80 characters, which
+  fails ordinary workflow files. Revisit: if real YAML errors get through.
+  Source: by-carlos/tensei#19
+
 ## Legacy install
 
 Paths: `skills/uninstall-legacy/`, `docs/upgrading.md`

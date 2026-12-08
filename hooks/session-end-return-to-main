@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# SessionEnd hook -- park a repo back on main once its branch is genuinely done.
+#
+# Why this exists: a pull request is often merged after the session that opened
+# it, or by hand, which leaves the repo checked out on a finished branch. A
+# checked-out branch cannot be deleted, so it escapes cleanup and the pile
+# grows.
+#
+# Deliberately narrow. It switches ONLY when the branch's PR is already MERGED, or
+# the upstream ref is gone with no PR. A branch with an open PR, a closed-unmerged
+# PR, no PR at all, or any uncommitted change is left exactly as it was -- that
+# covers work in progress and multi-session plan branches, which must survive.
+#
+# Fails open: any doubt, any error, exit 0 and change nothing.
+#
+# The work runs in the background and prints nothing. Claude Code gives a
+# plugin's SessionEnd hooks about 1.5 seconds, whatever timeout they ask for,
+# and the GitHub lookup below can take longer than that.
+
+set -uo pipefail
+
+exit_clean() { exit 0; }
+
+command -v jq  >/dev/null 2>&1 || exit_clean
+command -v git >/dev/null 2>&1 || exit_clean
+
+payload=$(cat 2>/dev/null) || exit_clean
+cwd=$(printf '%s' "$payload" | jq -r '.cwd // empty' 2>/dev/null)
+# Fallback in case the SessionEnd payload carries no cwd on this version.
+[ -n "$cwd" ] || cwd="${CLAUDE_PROJECT_DIR:-}"
+[ -n "$cwd" ] || exit_clean
+[ -d "$cwd" ] || exit_clean
+
+park() {
+  git -C "$cwd" rev-parse --is-inside-work-tree >/dev/null 2>&1 || exit_clean
+
+  # Never touch a linked worktree -- only the repo's main working tree.
+  common=$(git -C "$cwd" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || exit_clean
+  gitdir=$(git -C "$cwd" rev-parse --path-format=absolute --git-dir 2>/dev/null) || exit_clean
+  [ "$common" = "$gitdir" ] || exit_clean
+
+  branch=$(git -C "$cwd" rev-parse --abbrev-ref HEAD 2>/dev/null) || exit_clean
+  [ "$branch" != "HEAD" ] || exit_clean          # detached
+  case "$branch" in
+    main|master|release|develop) exit_clean ;;
+  esac
+
+  # Any uncommitted work at all (tracked changes or staged) means hands off.
+  [ -z "$(git -C "$cwd" status --porcelain --untracked-files=no 2>/dev/null)" ] || exit_clean
+
+  git -C "$cwd" show-ref --verify --quiet refs/heads/main || exit_clean
+
+  # Is the branch finished? Ask GitHub; the PR verdict is the only reliable
+  # signal, because a squash merge leaves no ancestry link back to main.
+  verdict=""
+  if command -v gh >/dev/null 2>&1; then
+    url=$(git -C "$cwd" remote get-url origin 2>/dev/null) || url=""
+    slug=$(printf '%s' "$url" | sed -n 's#.*github\.com[:/]\(.*\)#\1#p' | sed 's#\.git$##; s#/$##')
+    if [ -n "$slug" ]; then
+      states=$(gh pr list --repo "$slug" --head "$branch" --state all \
+                 --json state --jq '.[].state' 2>/dev/null) || states=""
+      if printf '%s\n' "$states" | grep -qx 'OPEN';   then exit_clean; fi
+      if printf '%s\n' "$states" | grep -qx 'CLOSED'; then exit_clean; fi
+      if printf '%s\n' "$states" | grep -qx 'MERGED'; then verdict="PR merged"; fi
+    fi
+  fi
+
+  # No PR verdict: accept a gone upstream as the fallback signal.
+  if [ -z "$verdict" ]; then
+    track=$(git -C "$cwd" for-each-ref --format='%(upstream:track)' "refs/heads/$branch" 2>/dev/null)
+    case "$track" in
+      *"[gone]"*) ;;
+      *)          exit_clean ;;
+    esac
+  fi
+
+  git -C "$cwd" checkout main --quiet 2>/dev/null || exit_clean
+}
+
+park </dev/null >/dev/null 2>&1 &
+exit 0
