@@ -9,7 +9,7 @@ Tensei moved to this repository. They are kept here as history, mapped to the
 daikenja release that carried them, and have no tags in this repository.
 `#N` in those entries means `by-carlos/daikenja#N`.
 
-## [Unreleased]
+## [0.8.0] - 2026-12-09
 
 ### Added
 
@@ -188,7 +188,8 @@ Shipped in daikenja 0.9.0.
   backed up first. Query mechanics covers the case where no user reply
   separates the substance turn from the dialog turn. (#238)
 
-[Unreleased]: https://github.com/by-carlos/tensei/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/by-carlos/tensei/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/by-carlos/tensei/releases/tag/v0.8.0
 [0.7.0]: https://github.com/by-carlos/tensei/releases/tag/v0.7.0
 [0.6.0]: https://github.com/by-carlos/tensei/releases/tag/v0.6.0
 [0.5.0]: https://github.com/by-carlos/tensei/releases/tag/v0.5.0
