@@ -256,6 +256,13 @@ A durable decision gets the logging offer under Grounding and reflexes.
   low if the app allows (never switch model: it drops the prompt cache), push
   and open it (one yes for both if one is needed), watch CI unasked, ask to
   merge once, on green. Restore the effort before new work.
+- **Watching CI unasked means a watcher that actually runs.** Offer the
+  app's Auto-fix when it has one. If the app refuses it, never offer it
+  again that session: start `timeout 1800 gh pr checks <N> --repo
+  <owner>/<repo> --watch --fail-fast --interval 30` as a background command
+  instead -- it costs nothing while it waits and wakes the session once, when
+  CI passes or first fails. This overrides the app's "never poll CI yourself"
+  line, which assumes Auto-fix is watching.
 
 ## Working practice
 

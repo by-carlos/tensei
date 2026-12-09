@@ -9,6 +9,15 @@ Tensei moved to this repository. They are kept here as history, mapped to the
 daikenja release that carried them, and have no tags in this repository.
 `#N` in those entries means `by-carlos/daikenja#N`.
 
+## [Unreleased]
+
+### Added
+
+- **CI is still watched when Auto-fix is refused.** The session stops
+  offering Auto-fix once the app refuses it, and starts a background
+  `gh pr checks --watch --fail-fast` with a 30-minute timeout instead, which
+  spends no tokens while waiting.
+
 ## [0.7.0] - 2026-12-08
 
 **Codename:** Tensura 2
