@@ -222,6 +222,14 @@ pull request the work belongs to, or a decision log you already keep.
   request, watches the checks without asking, and asks you once about merging
   when they pass. If pushing needs your yes, one covers the push and the pull
   request. The app may ask you to approve the effort change itself.
+- **A session closes once its work has moved on.** In the desktop app, when
+  the remaining work goes to another session (one it starts, a card you
+  start, or a hand-off), it asks you once whether to archive itself. On a
+  yes it detaches the sessions it started where the app allows, writes its
+  closing message, and archives itself, so it is no longer woken -- and
+  billed a turn on its whole conversation -- each time that other session
+  finishes a turn. At a task's close, archiving the side sessions that have
+  finished is offered inside the last question it already asks.
 - **A model or effort switch is checked first.** When you ask it to switch
   this session, it reads what the session is already on and changes only
   what differs, so you never get an approval prompt for a change that does

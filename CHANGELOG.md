@@ -9,6 +9,18 @@ Tensei moved to this repository. They are kept here as history, mapped to the
 daikenja release that carried them, and have no tags in this repository.
 `#N` in those entries means `by-carlos/daikenja#N`.
 
+## [Unreleased]
+
+### Added
+
+- **A session closes once its work has moved to another session.** Where the
+  app can archive sessions, it asks once whether to archive itself when the
+  remaining work moves out; on a yes it detaches the sessions it started,
+  writes its closing message and archives itself, so it stops being woken,
+  and billed a turn on its whole context, each time that session ends a turn.
+  Finished side sessions are offered for archiving inside the task's last
+  question, and keep-alive no longer arms on a turn whose work moved out.
+
 ## [0.8.0] - 2026-12-09
 
 ### Added
