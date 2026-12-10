@@ -92,6 +92,31 @@ Paths: `output-styles/`
   effort, outside bypass mode (read, not exercised). Revisit: on a release
   that changes caching or that prompt.
 
+## Session close
+
+Paths: `output-styles/`
+
+- **A session whose remaining work moved to another session archives itself
+  after one yes, and the rule lives in the output style.** — as of
+  2026-12-11 in the desktop app, each turn a side session ends wakes an idle
+  parent, billed on the parent's whole context; archiving `"self"` stops it
+  and leaves a card-started child running. The app's tool description asks
+  for an explicit yes before archiving, and the style is the one place that
+  sees cards, started sessions and hand-offs alike. Rejected: detaching only
+  (a card the user started cannot be detached, so its wakes go on), archiving
+  without asking (the app's instruction), only the handoff skill (misses
+  cards and starts outside it), answering each wake briefly (still billed on
+  the full context), and one maintainer's private files (do not travel).
+  Revisit: if the app stops waking a parent, or lets the agent detach a
+  card-started session. Source: by-carlos/tensei pull request for this entry
+- **The archive question rides on an existing question, never a new one.** —
+  "End of work" settled one merge question at the close; a second dialog
+  brings back the wait it removed. Archiving self is the last call, after the
+  closing message, because the conversation ends before its result returns.
+  Revisit: if archiving self starts returning a result.
+- **Keep-alive does not arm on a turn whose work moved out.** — its pings are
+  the full-context turns this rule removes. Revisit: never.
+
 ## Idle cache and API questions
 
 Paths: `skills/keep-alive/`, `agents/`, `output-styles/`, `tests/test-cache-status.py`

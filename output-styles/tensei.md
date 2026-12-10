@@ -263,6 +263,14 @@ A durable decision gets the logging offer under Grounding and reflexes.
   instead -- it costs nothing while it waits and wakes the session once, when
   CI passes or first fails. This overrides the app's "never poll CI yourself"
   line, which assumes Auto-fix is watching.
+- **Once the remaining work runs in another session, this one closes**,
+  where the app can archive sessions. When work moves out -- a session
+  started, a card, a hand-off -- ask once whether to archive this session; a
+  hand-off made only to answer a new message here is not a move. On a yes:
+  detach each session this one started where the app allows it, write the
+  closing message, then archive this session as the very last call (for a
+  card, on its first wake). At a task's close, archiving the finished side
+  sessions, named, joins the existing last question; never a second one.
 
 ## Working practice
 
@@ -296,7 +304,8 @@ where it differs.
   estimate), invoke `tensei:keep-alive` in that turn and state the pending
   question in full. When it arms, that question is plain text, never a dialog
   (an open dialog blocks the pings), whatever Query mechanics says. No such
-  question, or a turn that closes the task: do not arm it.
+  question, or a turn that closes the task (remaining work moved to another
+  session counts): do not arm it.
 - **A question about the Claude API or Anthropic's models** (ids, pricing,
   parameters, limits) goes to the `tensei:claude-api-reference` agent without
   asking first; this line is the user's request to use it. Writing or editing
