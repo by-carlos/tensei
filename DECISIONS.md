@@ -108,7 +108,7 @@ Paths: `output-styles/`
   cards and starts outside it), answering each wake briefly (still billed on
   the full context), and one maintainer's private files (do not travel).
   Revisit: if the app stops waking a parent, or lets the agent detach a
-  card-started session. Source: by-carlos/tensei pull request for this entry
+  card-started session. Source: by-carlos/tensei#26
 - **The archive question rides on an existing question, never a new one.** —
   "End of work" settled one merge question at the close; a second dialog
   brings back the wait it removed. Archiving self is the last call, after the
