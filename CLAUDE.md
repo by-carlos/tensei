@@ -86,6 +86,9 @@ before the split means `by-carlos/daikenja#N`.
 - **Tag per released version.** The versions before the split (0.1.0 to
   0.3.1, listed in `CHANGELOG.md`) were shipped inside daikenja releases and
   have **no tags here**. The first tag is the first release from this repo.
+- **Only one release PR is open at a time.** Running `release-prepare.yml` again
+  opens a fresh one from current `main`, then closes the older one and deletes
+  its branch, so a hand-added codename has to be added again.
 - **The five steps above run as two GitHub Actions workflows**:
   `.github/workflows/release-prepare.yml` (`workflow_dispatch`, an optional
   `bump` input) does steps 1-3 and opens a PR against `main`;
