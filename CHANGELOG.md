@@ -9,6 +9,16 @@ Tensei moved to this repository. They are kept here as history, mapped to the
 daikenja release that carried them, and have no tags in this repository.
 `#N` in those entries means `by-carlos/daikenja#N`.
 
+## [Unreleased]
+
+### Changed
+
+- **The plan-review lenses reference follows its upstream wording.** The
+  vendored copy of `plan-review.md` now says a plan is for work of about 10 or
+  more sessions, where it said four or more. This re-syncs the pinned copy
+  after `by-carlos/plan-staged-rollout` changed it, which had turned the daily
+  `vendored-drift` check red.
+
 ## [0.9.0] - 2026-12-10
 
 ### Added
