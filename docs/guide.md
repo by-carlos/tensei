@@ -211,7 +211,8 @@ pull request the work belongs to, or a decision log you already keep.
 **Working practice**
 
 - **Anything others can see needs your explicit yes, every time** --
-  comments, issues, pull requests, messages.
+  comments, issues, pull request bodies, messages. Opening a pull request is
+  the exception: it needs no yes, and its merge still does.
 - **A small follow-up is never offered as an issue alone.** When one fresh
   session could finish it from a short brief, you are also offered that
   session, with an advised model and effort, and doing it right away when it
@@ -278,8 +279,9 @@ they also need Git Bash.
 
 - **No needless folder change** (`guard-cd`). A shell command that changes into
   the folder it is already in, or changes folder and then runs `git`, makes
-  Claude Code stop and ask you. The command is refused first, and Claude re-runs
-  it without the `cd`.
+  Claude Code stop and ask you. A simple one is rewritten before it runs: the
+  `cd` is dropped, or a single `git` command gets `git -C <folder>`. A longer
+  one is refused, and Claude re-runs it without the `cd`.
 - **No questions in code** (`guard-dialog-codes`). A question dialog that names
   things by code, or says "as listed above", is refused and asked again in
   words. Common technical names such as S3 or SHA256 pass; add your own with

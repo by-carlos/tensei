@@ -6,7 +6,8 @@ as a plugin.
 Answers lead with the finding, push back on a wrong premise and say how sure
 they are. Design advice lists every option, ranked, and a lasting design is
 reviewed before you see it. Every message makes sense to someone who saw
-none of the earlier ones. Nothing others can see goes out without your yes.
+none of the earlier ones. Nothing others can see goes out without your yes,
+apart from opening a pull request.
 
 Tensei ships as an **output style that switches itself on while the plugin is
 enabled**. Its text goes with every request and updates with the plugin:

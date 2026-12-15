@@ -78,10 +78,20 @@ Paths: `output-styles/`
 
 - **Finished work runs push, pull request, CI watch, then one merge question,
   with nothing asked about watching CI.** — the steps are routine, so a
-  question between them only waits on the user. Where a push or pull request
-  needs a yes, one yes covers both, so the rule on visible actions still
-  holds. Revisit: if users need to approve the push and the pull request
-  separately.
+  question between them only waits on the user. Where a push needs a yes,
+  it is asked once. Revisit: if users need to approve the push and the pull
+  request separately.
+- **Opening a pull request needs no yes; its merge does.** — the body can be
+  edited, a pull request into a non-default branch ships nothing, and the
+  merge question is where the user reviews it. Asking before opening
+  duplicated that question and clashed with workflows that open a pull
+  request as a required step, such as a staged rollout's stage PR. Editing an
+  open pull request's body, comments, issues and messages still need a yes.
+  Rejected: an exception for named plugins only (every workflow that opens a
+  pull request hits the same clash) and leaving it to each user's
+  `CLAUDE.md` (the maintainer's own already carried this exception, so other
+  users met a stricter rule than its author). Revisit: if a pull request
+  opened unasked exposes something that should have been reviewed first.
 - **The close lowers the session's effort, never its model.** — as of
   2026-12-07, in probes with Opus 5.5 and Sonnet 5.5 (app and `claude -p`), no
   effort change broke the prompt cache, while a model switch re-writes it
@@ -153,6 +163,13 @@ Paths: `hooks/`, `scripts/claude-with-token`
   preset.** — the default preset blocks on a line over 80 characters, which
   fails ordinary workflow files. Revisit: if real YAML errors get through.
   Source: by-carlos/tensei#19
+- **The `cd` guard rewrites only a leading `cd` followed by one plain
+  command; everything else is refused.** — a rewrite saves a retry turn paid
+  at the session's full context, and the hook returns the new input with no
+  permission decision, so every permission rule and auto mode's check still
+  judge it. Rejected: rewriting longer chains (it would guess which parts
+  need the folder) and approving the rewritten call from the hook (it would
+  skip those checks). Revisit: if denials of longer chains stay common.
 
 ## Legacy install
 

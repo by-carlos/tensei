@@ -9,6 +9,21 @@ Tensei moved to this repository. They are kept here as history, mapped to the
 daikenja release that carried them, and have no tags in this repository.
 `#N` in those entries means `by-carlos/daikenja#N`.
 
+## [Unreleased]
+
+### Changed
+
+- **Opening a pull request no longer asks for a yes; its merge still does.**
+  The rule on visible actions covered pull request bodies, which made Claude
+  ask before opening a pull request that a workflow requires, such as a
+  staged rollout's stage PR. Comments, issues, messages and edits to an open
+  pull request's body still need a yes.
+- **The `cd` guard rewrites the two simple cases instead of refusing them.**
+  `cd <current folder> && <command>` runs as `<command>`, and
+  `cd <folder> && git <one git command>` runs as `git -C <folder> ...`, so
+  Claude no longer spends a turn retrying. The rewritten command still goes
+  through every permission rule. Anything longer is refused as before.
+
 ## [0.9.1] - 2026-12-14
 
 ### Changed
