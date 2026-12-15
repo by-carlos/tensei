@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # PreToolUse guard on Bash: refuse a `cd` that would make Claude Code prompt.
 #
-#   cd <the folder the shell is already in> && ...           -> deny (drop it)
-#   cd <any other folder> && ... git ...                     -> deny (git -C)
+#   cd <the folder the shell is already in> && <rest>        -> rewrite to <rest>
+#   cd <other folder> && git <one git command>               -> rewrite to git -C
+#   any other cd <folder> && ... git ... (or cwd cd mid-way) -> deny (git -C)
 #   a lone `cd X`, cd followed by commands with no git, or
 #   anything this script cannot parse                        -> allow
 #
@@ -14,6 +15,13 @@
 # uses does nothing, yet still counts as a directory change. PreToolUse runs
 # before the permission check, so a denial here means the prompt never appears;
 # the model reads the reason and re-runs the command without the `cd`.
+#
+# The two simple shapes are rewritten instead (hookSpecificOutput.updatedInput,
+# no permissionDecision), which saves that retry turn, paid at the session's
+# full context. The rewritten command still goes through every permission rule
+# and auto mode's check, exactly as if Claude had typed it. Anything with more
+# than one command after the `cd` is denied as before: rewriting it would mean
+# guessing which parts need the folder.
 #
 # What it cannot see: a `cd` into ANOTHER folder followed by a script that runs
 # git internally (no literal `git` in the command). That still prompts. Denying
@@ -82,6 +90,30 @@ reason=$(printf '%s' "$input" | jq -r '
 
 kind=${reason%%:*}
 target=${reason#*:}
+
+# Rewrite the two simple shapes; on any doubt fall through to the denial.
+# A leading `cd <cwd> && <rest>` drops the prefix. A leading
+# `cd <T> && git <args>` with no other command in <args> becomes
+# `git -C <T> <args>`.
+rewritten=$(printf '%s' "$input" | jq -c --arg kind "$kind" --arg target "$target" '
+  (.tool_input.command // "") as $cmd
+  | ("^\\s*cd\\s+" + ($target | gsub("(?<c>[.*+?()\\[\\]{}|^$\\\\])"; "\\\(.c)")) + "\\s*&&\\s*") as $prefix
+  | if ($cmd | test($prefix)) | not then empty
+    else ($cmd | sub($prefix; "")) as $rest
+    | if $kind == "same" then
+        if ($rest | test("\\S")) and ($rest | test("\\bcd\\b") | not) then .tool_input + {command: $rest} else empty end
+      elif ($rest | test("^git\\s+[^;&|`\\n<>]*$"))
+           and ($rest | test("\\$\\(|\\bcd\\b") | not) then
+        .tool_input + {command: ("git -C " + $target + ($rest | sub("^git"; "")))}
+      else empty end
+    end
+  | {hookSpecificOutput:{hookEventName:"PreToolUse",updatedInput:.}}
+' 2>/dev/null) || rewritten=""
+
+if [ -n "$rewritten" ]; then
+  printf '%s\n' "$rewritten"
+  exit 0
+fi
 
 if [ "$kind" = "same" ]; then
   msg="The shell is already in ${target}, so this \`cd\` does nothing, but Claude Code still treats it as a directory change and asks the user to approve the command (it may run git with that folder's hooks). Drop the \`cd ${target} &&\` prefix and run the rest of the command as it is. Never \`cd\` in a Bash call, not even into the current folder."

@@ -163,6 +163,13 @@ Paths: `hooks/`, `scripts/claude-with-token`
   preset.** — the default preset blocks on a line over 80 characters, which
   fails ordinary workflow files. Revisit: if real YAML errors get through.
   Source: by-carlos/tensei#19
+- **The `cd` guard rewrites only a leading `cd` followed by one plain
+  command; everything else is refused.** — a rewrite saves a retry turn paid
+  at the session's full context, and the hook returns the new input with no
+  permission decision, so every permission rule and auto mode's check still
+  judge it. Rejected: rewriting longer chains (it would guess which parts
+  need the folder) and approving the rewritten call from the hook (it would
+  skip those checks). Revisit: if denials of longer chains stay common.
 
 ## Legacy install
 

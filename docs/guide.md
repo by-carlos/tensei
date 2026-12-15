@@ -279,8 +279,9 @@ they also need Git Bash.
 
 - **No needless folder change** (`guard-cd`). A shell command that changes into
   the folder it is already in, or changes folder and then runs `git`, makes
-  Claude Code stop and ask you. The command is refused first, and Claude re-runs
-  it without the `cd`.
+  Claude Code stop and ask you. A simple one is rewritten before it runs: the
+  `cd` is dropped, or a single `git` command gets `git -C <folder>`. A longer
+  one is refused, and Claude re-runs it without the `cd`.
 - **No questions in code** (`guard-dialog-codes`). A question dialog that names
   things by code, or says "as listed above", is refused and asked again in
   words. Common technical names such as S3 or SHA256 pass; add your own with
