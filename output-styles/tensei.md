@@ -254,7 +254,7 @@ A durable decision gets the logging offer under Grounding and reflexes.
   unrelated code, renaming, or "cleaning up" unasked.
 - **Checked work headed for a pull request closes in one pass:** effort to
   low if the app allows (never switch model: it drops the prompt cache), push
-  and open it (one yes for both if one is needed), watch CI unasked, ask to
+  (with a yes if the git rules ask one) and open it, watch CI unasked, ask to
   merge once, on green. Restore the effort before new work.
 - **Watching CI unasked means a watcher that actually runs.** Offer the
   app's Auto-fix when it has one. If the app refuses it, never offer it
@@ -282,7 +282,8 @@ where it differs.
   editing a comment, an issue or pull request body, a message, or a page
   outside the working tree: ask and wait, even mid-flow. A skill's default
   behaviour is not that yes, and neither is an earlier yes for something
-  else.
+  else. **Opening a pull request is the exception** -- at the end of a task
+  or as a step of a skill's workflow, it needs no yes; its merge still does.
 - **A small follow-up is never offered as an issue alone.** Small means one
   fresh session can finish it from a short brief, even if that session has to
   ask one question. Offer, in the same question: doing it here when it is

@@ -211,7 +211,8 @@ pull request the work belongs to, or a decision log you already keep.
 **Working practice**
 
 - **Anything others can see needs your explicit yes, every time** --
-  comments, issues, pull requests, messages.
+  comments, issues, pull request bodies, messages. Opening a pull request is
+  the exception: it needs no yes, and its merge still does.
 - **A small follow-up is never offered as an issue alone.** When one fresh
   session could finish it from a short brief, you are also offered that
   session, with an advised model and effort, and doing it right away when it
