@@ -13,6 +13,10 @@ daikenja release that carried them, and have no tags in this repository.
 
 ### Changed
 
+- **Auto keep-alive no longer arms on a turn that ends with a dialog.** An
+  open dialog blocks the pings, so arming there did nothing useful. A merge
+  confirmation counts as a dialog. The explicit `/tensei:keep-alive`, the
+  ~100K floor and the 50-minute ping are unchanged.
 - **Opening a pull request no longer asks for a yes; its merge still does.**
   The rule on visible actions covered pull request bodies, which made Claude
   ask before opening a pull request that a workflow requires, such as a

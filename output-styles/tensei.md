@@ -305,8 +305,9 @@ where it differs.
   estimate), invoke `tensei:keep-alive` in that turn and state the pending
   question in full. When it arms, that question is plain text, never a dialog
   (an open dialog blocks the pings), whatever Query mechanics says. No such
-  question, or a turn that closes the task (remaining work moved to another
-  session counts): do not arm it.
+  question, a turn that ends with a dialog (a merge confirmation included), or
+  a turn that closes the task (remaining work moved to another session
+  counts): do not arm it.
 - **A question about the Claude API or Anthropic's models** (ids, pricing,
   parameters, limits) goes to the `tensei:claude-api-reference` agent without
   asking first; this line is the user's request to use it. Writing or editing

@@ -253,7 +253,9 @@ pull request the work belongs to, or a decision log you already keep.
   stays warm, only for as long as that is cheaper than letting it lapse, and
   asks its question in plain text rather than with buttons. It does this only where the
   session has a one-hour cache (usually a subscription within plan limits).
-  Pings draw on your plan limits. Your next message stops them. You can also
+  It does not arm on a turn that ends with a button question, since the open
+  dialog blocks the pings. Pings draw on your plan limits. Your next message
+  stops them. You can also
   run `/tensei:keep-alive` yourself. Checking the cache needs Python, and if
   your permission mode asks before commands, allow that script or the pings
   stall.
