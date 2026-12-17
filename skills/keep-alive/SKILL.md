@@ -27,7 +27,9 @@ being asked when a turn ends waiting on the user **and** the session has
 unfinished work blocked on that answer **and** the context is above roughly
 100K tokens. A turn that closes the task is not waiting, even when it ends
 with an offer: a final report, next steps handed to another session, an
-optional "say X to continue". Never arm while work is actively running. The
+optional "say X to continue". A turn that ends with a dialog question (a
+merge confirmation included) is not armed either: the open dialog blocks the
+pings, so they would do nothing. Never arm while work is actively running. The
 auto-armed path differs from an explicit `/tensei:keep-alive` in two ways:
 
 - it asks no question: `expected_hours` defaults to the break-even ceiling;
@@ -122,6 +124,7 @@ itself.
 | `ScheduleWakeup` is not available | Say so and stop. |
 | `expected_hours` wasn't given | Ask once before arming, unless auto-armed, where it defaults to the ceiling. |
 | Auto-armed with context under ~100K, or with no pending question to state | Don't arm. |
+| The turn ends with a dialog question, a merge confirmation included | Don't arm: an open dialog blocks the pings. |
 | A ping finds `ttl` no longer `1h` (usage credits started), or more written than read (the cache had lapsed) | `stop: true`, and say so in one line. |
 | A ping fails (a usage limit, say) | It cannot reschedule, so the watch ends and the cache lapses. Nothing to retry. |
 | A real user message arrives while the watch is armed | `ScheduleWakeup` with `stop: true`, then answer. |
