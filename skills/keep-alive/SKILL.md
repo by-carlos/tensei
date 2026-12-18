@@ -7,12 +7,19 @@ description: 'Keeps a session''s prompt cache warm through a genuine idle gap wi
 
 A session that sits idle past its prompt-cache lifetime pays a **full-context
 rewrite** on the next real turn instead of a cheap read. This skill pings the
-session every 50 minutes so a **one-hour** cache never lapses.
+session every 55 minutes so a **one-hour** cache never lapses.
 
-It calls `ScheduleWakeup` with `delaySeconds: 3000`. That tool is documented
+It calls `ScheduleWakeup` with `delaySeconds: 3300`. That tool is documented
 for a self-paced `/loop`; using it directly works in practice but is not
 documented. If the session has no `ScheduleWakeup`, say so in one line and
 stop.
+
+**Where Tensei's hooks module runs, it does the pinging.** It refuses the
+first ping's `ScheduleWakeup` call, and the refusal says nothing was
+scheduled. That is expected: the module then keeps the cache warm in the
+background, with one cheap request every 55 minutes, until the next message.
+Write the pending question and end the turn, as section 3 says. Where the
+module does not load, the pings below run as written.
 
 **When to use it.** A genuine idle gap: stepping away for a while, or waiting
 on a long external build or deploy. **Never invoke it to "play it safe" during
@@ -49,7 +56,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/keep-alive/scripts/cache_status.py" ${CLAU
 `context_tokens`, `cache_read` and `cache_written` from the session's
 transcript.
 
-**Arm only when `ttl` is `1h`.** On a `5m` cache every 50-minute ping rewrites
+**Arm only when `ttl` is `1h`.** On a `5m` cache every 55-minute ping rewrites
 the whole context, which costs far more than letting it lapse once. Claude
 Code gives a one-hour cache on a subscription within its plan limits; an API
 key, usage credits or a cloud provider usually get five minutes. On `5m` or
@@ -70,11 +77,11 @@ input. A cache read costs `r` times base input and refreshes the lifetime.
 Each ping reads the context **twice** (the tool call, then the reply), so
 pinging beats one rewrite for at most `(2 - r) / (2r)` pings:
 
-| Cache read `r` | Models (December 2026) | Pings | Hours at 50 min |
+| Cache read `r` | Models (December 2026) | Pings | Hours at 55 min |
 |---|---|---|---|
-| 0.1x | Haiku 5.5, Opus 5, Sonnet 5, Haiku 4.5 | 9 | ~7.5 |
-| 0.05x | Opus 5.5, Sonnet 5.5 | 19 | ~16 |
-| 0.025x | Fable 5.2, Fable 5.1 | 39 | ~32 |
+| 0.1x | Haiku 5.5, Opus 5, Sonnet 5, Haiku 4.5 | 9 | ~8 |
+| 0.05x | Opus 5.5, Sonnet 5.5 | 19 | ~17 |
+| 0.025x | Fable 5.2, Fable 5.1 | 39 | ~36 |
 
 For a model not listed, check
 [the pricing page](https://platform.claude.com/docs/en/about-claude/pricing)
@@ -86,13 +93,13 @@ the ceiling, say so in one line, run to the ceiling and let the cache lapse.
 
 Call `ScheduleWakeup` with:
 
-- `delaySeconds: 3000`
+- `delaySeconds: 3300`
 - `reason`: `keep-alive ping 1 of <M>`, nothing else: the user sees it
 - `noop: false`
 - `prompt`: the text below, with the section 1 command filled in
 
 ```
-keep-alive ping 1 of <M>. In one message, run `<the section 1 command, as it ran>` and call ScheduleWakeup (delaySeconds 3000, this same prompt with the ping number raised by one, reason "keep-alive ping <N> of <M>", noop true). On ping <M>, run the script and schedule nothing. If ttl is not 1h, or cache_written is larger than cache_read, call ScheduleWakeup with stop true and say in one line that keep-alive stopped and why. Otherwise reply only "ok".
+keep-alive ping 1 of <M>. In one message, run `<the section 1 command, as it ran>` and call ScheduleWakeup (delaySeconds 3300, this same prompt with the ping number raised by one, reason "keep-alive ping <N> of <M>", noop true). On ping <M>, run the script and schedule nothing. If ttl is not 1h, or cache_written is larger than cache_read, call ScheduleWakeup with stop true and say in one line that keep-alive stopped and why. Otherwise reply only "ok".
 ```
 
 **Then write the pending question as the turn's final text**, in full: what is
