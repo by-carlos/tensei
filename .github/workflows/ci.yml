@@ -51,6 +51,8 @@ jobs:
           npm install -g @anthropic-ai/claude-code
       - name: validate the plugin
         run: claude plugin validate .
+      - name: test the hooks module
+        run: claude plugin test .
       - name: check the plugin's own invariants
         run: python tests/check-plugin.py
       - name: check vendored copies

@@ -24,6 +24,17 @@ daikenja release that carried them, and have no tags in this repository.
   open dialog blocks the pings, so arming there did nothing useful. A merge
   confirmation counts as a dialog. The explicit `/tensei:keep-alive`, the
   ~100K floor and the 50-minute ping are unchanged.
+- **The keep-alive pings every 55 minutes instead of 50**, so each ping
+  covers about 10% more idle time.
+
+### Added
+
+- **A hooks module does the keep-alive's pinging in the background.** Where
+  Claude Code loads plugin hooks modules, the module refuses the skill's
+  first scheduled ping and instead sends one short request every 55 minutes
+  until the next message, which reads the cache once and adds no turn to the
+  conversation. It stops at the break-even point, on a cold cache, or in a
+  session nobody is watching. Elsewhere the skill's pings run as before.
 
 ## [0.10.0] - 2026-12-15
 

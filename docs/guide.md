@@ -249,9 +249,11 @@ pull request the work belongs to, or a decision log you already keep.
   it keeps looking for what actually broke.
 - **A long idle wait does not cost a rewrite.** When a turn ends waiting on
   your answer with work blocked on it and a large conversation (about 100K
-  tokens or more), it pings the session every 50 minutes so the prompt cache
-  stays warm, only for as long as that is cheaper than letting it lapse, and
-  asks its question in plain text rather than with buttons. It does this only where the
+  tokens or more), it keeps the prompt cache warm every 55 minutes, only for
+  as long as that is cheaper than letting it lapse, and asks its question in
+  plain text rather than with buttons. Where your Claude Code loads plugin
+  hooks modules, this runs as a small background request and adds nothing to
+  the conversation; elsewhere it is a ping turn in the session. It does this only where the
   session has a one-hour cache (usually a subscription within plan limits).
   It does not arm on a turn that ends with a button question, since the open
   dialog blocks the pings. Pings draw on your plan limits. Your next message
@@ -275,9 +277,9 @@ Your own `CLAUDE.md` still wins wherever the two differ. The full text is
 
 ## Hooks: rules that enforce themselves
 
-Four small scripts run while the plugin is enabled. There is no setting to turn
-one off on its own. All four need `jq` and do nothing without it; on Windows
-they also need Git Bash.
+Four small scripts and one hooks module run while the plugin is enabled.
+There is no setting to turn one off on its own. The four scripts need `jq`
+and do nothing without it; on Windows they also need Git Bash.
 
 - **No needless folder change** (`guard-cd`). A shell command that changes into
   the folder it is already in, or changes folder and then runs `git`, makes
@@ -294,6 +296,12 @@ they also need Git Bash.
   Claude as a note. A linter you have not installed is skipped. Your
   repository's or your own linter config applies. For YAML with no config,
   yamllint's `relaxed` rules are used, so a long line is not an error.
+- **Idle keep-alive** (`hooks/register.ts`). A hooks module, not a script, so
+  it needs no `jq`. When the keep-alive above arms, the module takes over its
+  pings: it refuses the first scheduled ping, which is expected, and instead
+  sends one short background request every 55 minutes until your next
+  message. It stops when that stops being cheaper than one rewrite, when the
+  cache has gone cold, or in a session nobody is watching.
 - **Back to `main`** (`session-end-return-to-main`). When a session ends on a
   branch whose pull request is merged, or whose remote branch is gone and has no
   pull request, and nothing tracked is uncommitted, the repository is switched
