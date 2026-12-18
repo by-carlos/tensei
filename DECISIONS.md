@@ -187,6 +187,14 @@ Paths: `hooks/`, `scripts/claude-with-token`
   judge it. Rejected: rewriting longer chains (it would guess which parts
   need the folder) and approving the rewritten call from the hook (it would
   skip those checks). Revisit: if denials of longer chains stay common.
+- **A session-start hook, not a style rule, tells an SSH-host session that
+  Auto-fix is absent.** — the app's prompt says to offer Auto-fix, and the
+  style's "when it has one" left the judgement to the model, which kept
+  offering. The hook keys on `CLAUDE_SSH_CHILD` or `SSH_CONNECTION` and adds
+  nothing off SSH, where a style rule would cost every session a line.
+  Rejected: a rule in the global `CLAUDE.md` (per machine, outside the plugin)
+  and relying on the app's refusal (works only within one session, after an
+  offer). Revisit: if `get_status` ever reports whether Auto-fix is available.
 
 ## Legacy install
 

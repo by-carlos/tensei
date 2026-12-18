@@ -307,6 +307,12 @@ and do nothing without it; on Windows they also need Git Bash.
   pull request, and nothing tracked is uncommitted, the repository is switched
   to `main`. Anything else is left as it was. It finishes in the background a
   few seconds after the session ends, and prints nothing.
+- **No Auto-fix on SSH hosts** (`session-start-ssh-no-auto-fix`). The desktop
+  app's Auto-fix for pull request CI does not exist in a session that runs on
+  an SSH host. When the session starts there (`CLAUDE_SSH_CHILD` or
+  `SSH_CONNECTION` is set), the hook tells Claude never to offer it and to
+  watch CI with a background `gh pr checks --watch` command instead. Elsewhere
+  it prints nothing.
 
 **`claude-with-token`** is a script, not a hook. It takes the same arguments as
 `claude`. On Windows, when the session has no `CLAUDE_CODE_OAUTH_TOKEN`, it

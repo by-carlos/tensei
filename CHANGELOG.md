@@ -13,6 +13,13 @@ daikenja release that carried them, and have no tags in this repository.
 
 ### Changed
 
+- **A session on an SSH host no longer offers Auto-fix.** The desktop app's
+  Auto-fix does not exist there, yet the app's prompt kept getting it offered.
+  A new session-start hook (`session-start-ssh-no-auto-fix`) tells such a
+  session never to offer it and to watch CI with the background `gh pr checks`
+  command. The style's CI line now defers to that notice. Sessions off SSH
+  see no change.
+
 - **Auto keep-alive no longer arms on a turn that ends with a dialog.** An
   open dialog blocks the pings, so arming there did nothing useful. A merge
   confirmation counts as a dialog. The explicit `/tensei:keep-alive`, the
