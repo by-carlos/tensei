@@ -144,6 +144,22 @@ Paths: `skills/keep-alive/`, `agents/`, `output-styles/`, `tests/test-cache-stat
 - **The ping ceiling counts two cache reads per ping, `(2 - r) / (2r)`.** —
   the tool call and the reply each read the context. Revisit: if scheduling a
   wakeup stops needing a second request. Source: by-carlos/tensei#18
+- **Where Tensei's hooks module loads, it does the keep-alive's pinging, and
+  the skill still decides when to arm.** — the module forks the conversation
+  in the background, one request that reads the cache once and writes nothing
+  (measured 2026-12-18: 190,124 tokens read, 0 written), so its ceiling is
+  `round(2 / r) - 1` forks, capped by the skill's ping count. It takes over
+  by refusing the skill's first `ScheduleWakeup` call, so the skill's pings
+  remain the fallback where modules do not load. A fork names no effort: on
+  a model where effort is one setting of the whole request, another level
+  rewrites the conversation. Rejected: running both (about twice the reads),
+  and the module arming on every large idle turn by itself (it cannot tell a
+  turn waiting on the user from one that closed the task). Revisit: if the
+  skill's `ScheduleWakeup` path is no longer needed anywhere.
+- **The keep-alive fires every 55 minutes, not 50.** — a ping takes seconds,
+  so five minutes under the one-hour lifetime is enough margin, and the
+  longer interval covers about 10% more time per ping. A machine that sleeps
+  delays the timer at either interval. Revisit: if pings land on a cold cache.
 
 ## Hooks
 

@@ -39,6 +39,7 @@ everything first. See [`docs/upgrading.md`](docs/upgrading.md).
 | `hooks/guard-dialog-codes` | Refuses a question dialog that names things by code instead of in words. |
 | `hooks/check-lint-on-edit` | Lints each edited Python, shell, Dockerfile or YAML file with the linters you have installed. |
 | `hooks/session-end-return-to-main` | When a session ends on a finished, clean branch, switches the repository back to `main`. |
+| `hooks/register.ts`, `hooks/keep-alive.ts` | Where Claude Code loads hooks modules: does the keep-alive's pinging in the background, with no extra turn. |
 | `scripts/claude-with-token` | Runs the `claude` CLI with a long-lived token loaded. |
 
 ## Limits worth knowing
