@@ -3,6 +3,7 @@
 import type { Register } from 'claude-code'
 
 import { KEEP_ALIVE_TAKEOVER, armKeepAlive, disarmKeepAlive, skillPingCount } from './keep-alive'
+import { trimBashResult } from './output-trim'
 import { UsageGate, judgeLaunch } from './usage-gate'
 
 export const register: Register = on => {
@@ -58,6 +59,12 @@ export const register: Register = on => {
     pings = count
 
     return { deny: KEEP_ALIVE_TAKEOVER }
+  })
+
+  on('tool.run', { tool: 'Bash' }, async ($, e, next) => {
+    const result = await next(e)
+
+    return trimBashResult($, e.tool_use_id, result)
   })
 
   on('turn.complete', async ($, e, next) => {

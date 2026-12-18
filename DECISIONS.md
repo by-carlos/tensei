@@ -164,7 +164,7 @@ Paths: `skills/keep-alive/`, `hooks/keep-alive.ts`, `hooks/register.ts`, `agents
 
 ## Hooks
 
-Paths: `hooks/`, `scripts/claude-with-token`, `tests/usage-gate.test.ts`
+Paths: `hooks/`, `scripts/claude-with-token`, `tests/usage-gate.test.ts`, `tests/output-trim.test.ts`
 
 - **The guard, lint and session-end hooks and the token script ship in Tensei,
   and the hooks are always on, with no per-user setting.** — the rules they
@@ -206,6 +206,18 @@ Paths: `hooks/`, `scripts/claude-with-token`, `tests/usage-gate.test.ts`
   before the model is resolved, and per workflow agent rather than per run),
   and a fixed override phrase (a dialog answer raises no prompt). Revisit: if
   the engine exposes a subagent's resolved model before it starts.
+- **Bash output past 200 lines is trimmed at `tool.run` by rewriting Bash's
+  `stdout` and `stderr`, and the trim fails open.** — the whole output goes to
+  `bash-output/<call id>.txt` in the session's scratch folder first, and each
+  stream keeps its first and last 60 lines around a line naming that file. It
+  rewrites the tool's record, not `content`: the engine ignores a `content`
+  answer once a tool that is no MCP server's has run. An errored result
+  (which carries the error text, not the record), an image, a command moved
+  to the background, a session with no scratch folder, or any error leaves
+  the output whole. Rejected: answering with `content` (ignored for Bash) and
+  a `{ deny }` carrying the trimmed text for errored runs (it would read as a
+  refusal; untested). Revisit: if a failing command's long output proves
+  common enough to trim, once an errored result's rewrite is verified.
 
 ## Legacy install
 

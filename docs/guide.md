@@ -311,6 +311,13 @@ and do nothing without it; on Windows they also need Git Bash.
   wait for the reset (the time is given), run anyway or run cheaper. Your
   answer lets launches through until that turn ends. With no usage reading,
   as off a subscription, every launch runs.
+- **Output trimming** (`hooks/output-trim.ts`, in the same hooks module).
+  When a Bash command's stdout or stderr runs past 200 lines, the whole
+  output is saved to `bash-output/` in the session's scratch folder, and
+  Claude reads only the first and last 60 lines plus that file's path, so a
+  long log costs little context and stays one read away. A command that
+  fails, an image, a command moved to the background, and a session with no
+  scratch folder keep their output whole.
 - **Back to `main`** (`session-end-return-to-main`). When a session ends on a
   branch whose pull request is merged, or whose remote branch is gone and has no
   pull request, and nothing tracked is uncommitted, the repository is switched

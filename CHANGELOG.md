@@ -41,6 +41,11 @@ daikenja release that carried them, and have no tags in this repository.
   the account's five-hour window is at 90% or more, and Claude asks whether
   to wait for the reset, run anyway or run cheaper. The answer lets launches
   through until that turn ends. Without a usage reading it does nothing.
+- **Long Bash output is trimmed to its head and tail.** When a command's
+  stdout or stderr runs past 200 lines, the hooks module saves the whole
+  output to a file in the session's scratch folder, and Claude reads the
+  first and last 60 lines plus that file's path. Errors, images, background
+  commands and sessions without a scratch folder keep their output whole.
 
 ## [0.10.0] - 2026-12-15
 
