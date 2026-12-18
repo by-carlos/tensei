@@ -4,6 +4,7 @@ import type { Register } from 'claude-code'
 
 import { KEEP_ALIVE_TAKEOVER, armKeepAlive, disarmKeepAlive, skillPingCount } from './keep-alive'
 import { trimBashResult } from './output-trim'
+import { ToolDeferral, keptFamilies, recordCalls, shouldDefer } from './tool-deferral'
 import { UsageGate, judgeLaunch } from './usage-gate'
 
 export const register: Register = on => {
@@ -11,6 +12,27 @@ export const register: Register = on => {
   // this turn; the turn's end arms the module's own timer in its place.
   let pings: number | null = null
   const gate = new UsageGate()
+  const deferral = new ToolDeferral()
+
+  // Decide the conversation's tool deferral before its first request.
+  on('session.start', async ($, e, next) => {
+    await keptFamilies($, deferral)
+
+    return next(e)
+  })
+
+  on('tool.describe', async ($, e, next) => {
+    const result = await next(e)
+    if (result.isDeferred === true || !shouldDefer(e.tool, await keptFamilies($, deferral))) return result
+
+    return { ...result, isDeferred: true }
+  })
+
+  on('tool.call', async ($, e, next) => {
+    deferral.called(e.tool)
+
+    return next(e)
+  })
 
   on('turn.start', async ($, e, next) => {
     if (e.agentId === undefined) {
@@ -69,6 +91,7 @@ export const register: Register = on => {
 
   on('turn.complete', async ($, e, next) => {
     const result = await next(e)
+    await recordCalls($, deferral)
     if (e.agentId === undefined) {
       gate.completeTurn()
       if (pings !== null) {

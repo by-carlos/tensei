@@ -164,7 +164,7 @@ Paths: `skills/keep-alive/`, `hooks/keep-alive.ts`, `hooks/register.ts`, `agents
 
 ## Hooks
 
-Paths: `hooks/`, `scripts/claude-with-token`, `tests/usage-gate.test.ts`, `tests/output-trim.test.ts`
+Paths: `hooks/`, `scripts/claude-with-token`, `tests/usage-gate.test.ts`, `tests/output-trim.test.ts`, `tests/tool-deferral.test.ts`
 
 - **The guard, lint and session-end hooks and the token script ship in Tensei,
   and the hooks are always on, with no per-user setting.** — the rules they
@@ -218,6 +218,23 @@ Paths: `hooks/`, `scripts/claude-with-token`, `tests/usage-gate.test.ts`, `tests
   a `{ deny }` carrying the trimmed text for errored runs (it would read as a
   refusal; untested). Revisit: if a failing command's long output proves
   common enough to trim, once an errored result's rewrite is verified.
+- **Tool deferral moves the tool families that a repository's last 10
+  sessions never called behind ToolSearch, at `tool.describe`, once per
+  conversation, and fails open.** — a family is an MCP server's tools
+  (`mcp__<server>`) or one built-in tool by its name; ToolSearch, Bash, Read,
+  Edit, Write, Glob, Grep, Agent, Skill and AskUserQuestion are never moved.
+  Every tool call is recorded by family in `$.store`, keyed by the
+  repository's main root (so worktrees share one record) and written at each
+  turn's end. Only sessions that called a tool count, and with fewer than 10
+  of them nothing moves. The decision is stored with the session's own line,
+  so a reload or a compaction answers the same, and it never sets
+  `breakPromptCache`. A deferred tool is still one ToolSearch away, and a
+  call to it lists it again from the next conversation. No repository, a
+  malformed record or any error leaves the engine's placement. Rejected:
+  `tool.offer` (it hides a tool from the model, which ToolSearch then cannot
+  find), and grouping MCP tools one by one (one server's tools are used
+  together, and per-tool history would defer half a server). Revisit: if
+  10 sessions proves too few or too many, or a deferred tool is missed often.
 
 ## Legacy install
 

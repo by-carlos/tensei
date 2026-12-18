@@ -318,6 +318,17 @@ and do nothing without it; on Windows they also need Git Bash.
   long log costs little context and stays one read away. A command that
   fails, an image, a command moved to the background, and a session with no
   scratch folder keep their output whole.
+- **Tool deferral** (`hooks/tool-deferral.ts`, in the same hooks module).
+  It records which tools each repository's sessions call, grouped by MCP
+  server or by built-in tool. When a conversation starts, the groups that
+  the repository's last 10 sessions never used move behind tool search:
+  their full descriptions are left out of the prompt, and Claude loads one
+  by name when it needs it. Using a deferred tool lists it again from the
+  next conversation. Bash, Read, Edit, Write, Glob, Grep, Agent, Skill,
+  AskUserQuestion and tool search itself always stay listed. The choice is
+  made once per conversation and never changes during it, so the prompt
+  cache is kept. Outside a repository, or with fewer than 10 sessions of
+  history, nothing changes. Nothing is ever removed.
 - **Back to `main`** (`session-end-return-to-main`). When a session ends on a
   branch whose pull request is merged, or whose remote branch is gone and has no
   pull request, and nothing tracked is uncommitted, the repository is switched

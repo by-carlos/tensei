@@ -46,6 +46,13 @@ daikenja release that carried them, and have no tags in this repository.
   output to a file in the session's scratch folder, and Claude reads the
   first and last 60 lines plus that file's path. Errors, images, background
   commands and sessions without a scratch folder keep their output whole.
+- **Tools a repository never uses wait behind tool search.** The hooks module
+  records which tools each repository's sessions call, grouped by MCP server
+  or by built-in tool. A new conversation lists in full only the groups that
+  the repository's last 10 sessions used; the rest load through tool search
+  when Claude asks for them, and using one lists it again next time. Core
+  tools such as Bash, Read and Edit always stay listed. With fewer than 10
+  sessions of history, or outside a repository, nothing changes.
 
 ## [0.10.0] - 2026-12-15
 
