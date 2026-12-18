@@ -164,7 +164,7 @@ Paths: `skills/keep-alive/`, `hooks/keep-alive.ts`, `hooks/register.ts`, `agents
 
 ## Hooks
 
-Paths: `hooks/`, `scripts/claude-with-token`
+Paths: `hooks/`, `scripts/claude-with-token`, `tests/usage-gate.test.ts`
 
 - **The guard, lint and session-end hooks and the token script ship in Tensei,
   and the hooks are always on, with no per-user setting.** — the rules they
@@ -195,6 +195,17 @@ Paths: `hooks/`, `scripts/claude-with-token`
   Rejected: a rule in the global `CLAUDE.md` (per machine, outside the plugin)
   and relying on the app's refusal (works only within one session, after an
   offer). Revisit: if `get_status` ever reports whether Auto-fix is available.
+- **The usage-limit gate refuses costly `Agent` and `Workflow` calls at 90% of
+  the five-hour window, and fails open.** — it is advisory: no reading, no
+  subscription or any error lets the launch run. A subagent that names no
+  model or effort is judged by the session's (`$.session.model()` and
+  `CLAUDE_EFFORT`), so an agent type whose own definition picks a cheaper
+  model may be asked about needlessly; the gate errs toward asking. After a
+  refusal, the user's next typed prompt or answered dialog lets launches
+  through until that turn ends. Rejected: judging at `agent.spawn` (it fires
+  before the model is resolved, and per workflow agent rather than per run),
+  and a fixed override phrase (a dialog answer raises no prompt). Revisit: if
+  the engine exposes a subagent's resolved model before it starts.
 
 ## Legacy install
 

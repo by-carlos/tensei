@@ -3,19 +3,52 @@
 import type { Register } from 'claude-code'
 
 import { KEEP_ALIVE_TAKEOVER, armKeepAlive, disarmKeepAlive, skillPingCount } from './keep-alive'
+import { UsageGate, judgeLaunch } from './usage-gate'
 
 export const register: Register = on => {
   // The keep-alive skill's ping count, set when it asks for its first ping
   // this turn; the turn's end arms the module's own timer in its place.
   let pings: number | null = null
+  const gate = new UsageGate()
 
   on('turn.start', async ($, e, next) => {
     if (e.agentId === undefined) {
       disarmKeepAlive()
       pings = null
+      gate.startTurn()
     }
 
     return next(e)
+  })
+
+  on('prompt.submit', async ($, e, next) => {
+    if (e.isMeta !== true && e.command === undefined) gate.userAnswered()
+
+    return next(e)
+  })
+
+  on('tool.call', { tool: 'AskUserQuestion' }, async ($, e, next) => {
+    const result = await next(e)
+    if (typeof result.deny !== 'string') gate.userAnswered()
+
+    return result
+  })
+
+  on('tool.call', { tool: 'Agent' }, async ($, e, next) => {
+    const refusal = await judgeLaunch($, gate, {
+      tool: 'Agent',
+      model: e.model,
+      effort: e.effort,
+      subagentType: e.subagent_type,
+    })
+
+    return refusal === null ? next(e) : { deny: refusal }
+  })
+
+  on('tool.call', { tool: 'Workflow' }, async ($, e, next) => {
+    const refusal = await judgeLaunch($, gate, { tool: 'Workflow' })
+
+    return refusal === null ? next(e) : { deny: refusal }
   })
 
   on('tool.call', { tool: 'ScheduleWakeup' }, async ($, e, next) => {
@@ -29,10 +62,13 @@ export const register: Register = on => {
 
   on('turn.complete', async ($, e, next) => {
     const result = await next(e)
-    if (e.agentId === undefined && pings !== null) {
-      const count = pings
-      pings = null
-      await armKeepAlive($, count)
+    if (e.agentId === undefined) {
+      gate.completeTurn()
+      if (pings !== null) {
+        const count = pings
+        pings = null
+        await armKeepAlive($, count)
+      }
     }
 
     return result

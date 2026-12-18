@@ -35,6 +35,12 @@ daikenja release that carried them, and have no tags in this repository.
   until the next message, which reads the cache once and adds no turn to the
   conversation. It stops at the break-even point, on a cold cache, or in a
   session nobody is watching. Elsewhere the skill's pings run as before.
+- **A usage-limit gate stops costly launches near the five-hour limit.** The
+  hooks module refuses a workflow, an expensive subagent (Opus from medium
+  effort, Sonnet from high, any Fable) or a third subagent in one turn when
+  the account's five-hour window is at 90% or more, and Claude asks whether
+  to wait for the reset, run anyway or run cheaper. The answer lets launches
+  through until that turn ends. Without a usage reading it does nothing.
 
 ## [0.10.0] - 2026-12-15
 

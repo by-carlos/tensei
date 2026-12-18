@@ -302,6 +302,15 @@ and do nothing without it; on Windows they also need Git Bash.
   sends one short background request every 55 minutes until your next
   message. It stops when that stops being cheaper than one rewrite, when the
   cache has gone cold, or in a session nobody is watching.
+- **Usage-limit gate** (`hooks/usage-gate.ts`, in the same hooks module).
+  Before a costly launch, it reads your account's five-hour usage window.
+  Costly means any workflow, a subagent on Opus at medium effort or higher,
+  on Sonnet at high or higher, or on Fable, or the third subagent in one turn;
+  a subagent that names no model or effort is judged by the session's. At 90%
+  or more of the window, the launch is refused and Claude asks you whether to
+  wait for the reset (the time is given), run anyway or run cheaper. Your
+  answer lets launches through until that turn ends. With no usage reading,
+  as off a subscription, every launch runs.
 - **Back to `main`** (`session-end-return-to-main`). When a session ends on a
   branch whose pull request is merged, or whose remote branch is gone and has no
   pull request, and nothing tracked is uncommitted, the repository is switched
