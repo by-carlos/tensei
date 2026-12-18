@@ -129,7 +129,8 @@ Paths: `output-styles/`
 
 ## Idle cache and API questions
 
-Paths: `skills/keep-alive/`, `agents/`, `output-styles/`, `tests/test-cache-status.py`
+Paths: `skills/keep-alive/`, `hooks/keep-alive.ts`, `hooks/register.ts`, `agents/`,
+`output-styles/`, `tests/test-cache-status.py`, `tests/keep-alive.test.ts`
 
 - **The keep-alive skill and the Claude API reference agent live in Tensei and
   are always on, with no per-user setting.** — they are part of the way of
