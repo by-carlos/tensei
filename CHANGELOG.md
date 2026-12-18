@@ -9,6 +9,15 @@ Tensei moved to this repository. They are kept here as history, mapped to the
 daikenja release that carried them, and have no tags in this repository.
 `#N` in those entries means `by-carlos/daikenja#N`.
 
+## [Unreleased]
+
+### Changed
+
+- **Auto keep-alive no longer arms on a turn that ends with a dialog.** An
+  open dialog blocks the pings, so arming there did nothing useful. A merge
+  confirmation counts as a dialog. The explicit `/tensei:keep-alive`, the
+  ~100K floor and the 50-minute ping are unchanged.
+
 ## [0.10.0] - 2026-12-15
 
 ### Changed
