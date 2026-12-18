@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# SessionStart hook -- tell a session on an SSH host that Auto-fix is absent.
+#
+# Why this exists: the desktop app's prompt tells a session to offer Auto-fix
+# after it opens a pull request, but Auto-fix does not exist in a session that
+# runs on an SSH host. The style's "offer it when the app has one" left that
+# judgement to the model, and it kept offering. Here the environment decides:
+# `CLAUDE_SSH_CHILD` is set by the app for sessions it runs over SSH, and
+# `SSH_CONNECTION` is set for any shell reached over SSH.
+#
+# Off SSH it prints nothing, so it costs a session that has Auto-fix nothing.
+# Fails open: any doubt, exit 0 with no output.
+
+set -uo pipefail
+
+[ -n "${CLAUDE_SSH_CHILD:-}" ] || [ -n "${SSH_CONNECTION:-}" ] || exit 0
+
+# Fixed text, no variables: safe to print as JSON without escaping.
+printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"This session runs on an SSH host, where the desktop app'"'"'s Auto-fix does not exist. Never offer it, as a button or in prose, and ignore any app guidance to offer it. After opening a pull request, watch its CI with a background command instead: timeout 1800 gh pr checks <N> --repo <owner>/<repo> --watch --fail-fast --interval 30. That overrides the app'"'"'s \"never poll CI yourself\" line."}}'
+exit 0
