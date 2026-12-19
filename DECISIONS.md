@@ -164,7 +164,7 @@ Paths: `skills/keep-alive/`, `hooks/keep-alive.ts`, `hooks/register.ts`, `agents
 
 ## Hooks
 
-Paths: `hooks/`, `scripts/claude-with-token`
+Paths: `hooks/`, `scripts/claude-with-token`, `tests/usage-gate.test.ts`, `tests/output-trim.test.ts`, `tests/tool-deferral.test.ts`, `tests/privacy-check.test.ts`
 
 - **The guard, lint and session-end hooks and the token script ship in Tensei,
   and the hooks are always on, with no per-user setting.** — the rules they
@@ -195,6 +195,73 @@ Paths: `hooks/`, `scripts/claude-with-token`
   Rejected: a rule in the global `CLAUDE.md` (per machine, outside the plugin)
   and relying on the app's refusal (works only within one session, after an
   offer). Revisit: if `get_status` ever reports whether Auto-fix is available.
+- **The usage-limit gate refuses costly `Agent` and `Workflow` calls at 90% of
+  the five-hour window, and fails open.** — it is advisory: no reading, no
+  subscription or any error lets the launch run. A subagent that names no
+  model or effort is judged by the session's (`$.session.model()` and
+  `CLAUDE_EFFORT`), so an agent type whose own definition picks a cheaper
+  model may be asked about needlessly; the gate errs toward asking. After a
+  refusal, the user's next typed prompt or answered dialog lets launches
+  through until that turn ends. Rejected: judging at `agent.spawn` (it fires
+  before the model is resolved, and per workflow agent rather than per run),
+  and a fixed override phrase (a dialog answer raises no prompt). Revisit: if
+  the engine exposes a subagent's resolved model before it starts.
+- **Bash output past 200 lines is trimmed at `tool.run` by rewriting Bash's
+  `stdout` and `stderr`, and the trim fails open.** — the whole output goes to
+  `bash-output/<call id>.txt` in the session's scratch folder first, and each
+  stream keeps its first and last 60 lines around a line naming that file. It
+  rewrites the tool's record, not `content`: the engine ignores a `content`
+  answer once a tool that is no MCP server's has run. An errored result
+  (which carries the error text, not the record), an image, a command moved
+  to the background, a session with no scratch folder, or any error leaves
+  the output whole. Rejected: answering with `content` (ignored for Bash) and
+  a `{ deny }` carrying the trimmed text for errored runs (it would read as a
+  refusal; untested). Revisit: if a failing command's long output proves
+  common enough to trim, once an errored result's rewrite is verified.
+- **Tool deferral moves the tool families that a repository's last 10
+  sessions never called behind ToolSearch, at `tool.describe`, once per
+  conversation, and fails open.** — a family is an MCP server's tools
+  (`mcp__<server>`) or one built-in tool by its name; ToolSearch, Bash, Read,
+  Edit, Write, Glob, Grep, Agent, Skill and AskUserQuestion are never moved.
+  Every tool call is recorded by family in `$.store`, keyed by the
+  repository's main root (so worktrees share one record) and written at each
+  turn's end. Only sessions that called a tool count, and with fewer than 10
+  of them nothing moves. The decision is stored with the session's own line,
+  so a reload or a compaction answers the same, and it never sets
+  `breakPromptCache`. A deferred tool is still one ToolSearch away, and a
+  call to it lists it again from the next conversation. No repository, a
+  malformed record or any error leaves the engine's placement. Rejected:
+  `tool.offer` (it hides a tool from the model, which ToolSearch then cannot
+  find), and grouping MCP tools one by one (one server's tools are used
+  together, and per-tool history would defer half a server). Revisit: if
+  10 sessions proves too few or too many, or a deferred tool is missed often.
+- **The persona privacy check guards Write, Edit and NotebookEdit at
+  `tool.call`, and fails closed once it has judged a write persona-derived.**
+  — a write counts when its new text or the file it leaves starts with
+  `<!-- daikenja:private -->`, or when `personas.md` was read earlier in the
+  conversation (a Read of it, or a Bash command whose output carries its
+  text: at `tool.run`, a command naming the file has its output compared
+  with the lines of 16 characters or more of each `personas.md` it names, so
+  a grep for the name does not count; when no named file can be read, a
+  reading command such as `cat` or `head` on it counts). It is refused
+  outside the scratch folder (both paths resolved through links), and after
+  such a read also unless the file's first line is the marker; an Edit is
+  judged by the file it leaves, and one whose file cannot be read is refused
+  with a pointer to Write. The read counts from any loop, a subagent's too:
+  the subagent's report carries what it read into the main loop, and the
+  record is keyed by session id, which a subagent shares. It lasts the rest
+  of the conversation, so unrelated writes to the scratch folder need the
+  marker too, a cost accepted for a simple, safe rule. The read is kept in
+  the module and in `$.store` (session ids only, the last 50), so a reload
+  keeps it. An error after the judgement refuses the write (the hook's
+  `.catch`); any earlier error lets it through. Not covered: files written
+  through Bash or an MCP tool. Rejected: `$.state` (it needs a types
+  contract in the manifest, a new shipped folder, for one flag), and
+  counting only main-loop reads (a subagent's digest of the personas file
+  would escape), and counting any Bash command that names the file (a grep
+  for the name in this repository blocked every later write). Revisit: if
+  Bash redirects of persona content turn up, or the conversation-long hold
+  proves too costly.
 
 ## Legacy install
 

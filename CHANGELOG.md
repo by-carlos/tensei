@@ -35,6 +35,32 @@ daikenja release that carried them, and have no tags in this repository.
   until the next message, which reads the cache once and adds no turn to the
   conversation. It stops at the break-even point, on a cold cache, or in a
   session nobody is watching. Elsewhere the skill's pings run as before.
+- **A usage-limit gate stops costly launches near the five-hour limit.** The
+  hooks module refuses a workflow, an expensive subagent (Opus from medium
+  effort, Sonnet from high, any Fable) or a third subagent in one turn when
+  the account's five-hour window is at 90% or more, and Claude asks whether
+  to wait for the reset, run anyway or run cheaper. The answer lets launches
+  through until that turn ends. Without a usage reading it does nothing.
+- **Long Bash output is trimmed to its head and tail.** When a command's
+  stdout or stderr runs past 200 lines, the hooks module saves the whole
+  output to a file in the session's scratch folder, and Claude reads the
+  first and last 60 lines plus that file's path. Errors, images, background
+  commands and sessions without a scratch folder keep their output whole.
+- **Tools a repository never uses wait behind tool search.** The hooks module
+  records which tools each repository's sessions call, grouped by MCP server
+  or by built-in tool. A new conversation lists in full only the groups that
+  the repository's last 10 sessions used; the rest load through tool search
+  when Claude asks for them, and using one lists it again next time. Core
+  tools such as Bash, Read and Edit always stay listed. With fewer than 10
+  sessions of history, or outside a repository, nothing changes.
+- **Persona-derived files can only be written to the scratch folder.** The
+  hooks module refuses a Write, Edit or NotebookEdit of a persona-derived
+  file outside the session's scratch folder. A file counts as persona-derived
+  when it starts with `<!-- daikenja:private -->`, or when `personas.md` was
+  read earlier in the conversation, by Claude or a subagent; after such a
+  read, every file written must also start with that line, unrelated ones
+  included. The refusal tells Claude where to write and what the first line
+  must be. Files written through Bash are not checked.
 
 ## [0.10.0] - 2026-12-15
 
