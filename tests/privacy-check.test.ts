@@ -9,7 +9,12 @@ import {
   isInside,
   isPersonaDerived,
   isPersonasPath,
+  bashOutput,
   namesPersonas,
+  personasPaths,
+  printsPersonas,
+  quotesFile,
+  resolvePath,
   normalizePath,
   parseSessions,
   refusal,
@@ -32,10 +37,44 @@ describe('spotting a read of the personas file', () => {
     expect(isPersonasPath('/repo/my-personas.md')).toBe(false)
   })
 
-  test('a Bash command that names it anywhere', () => {
+  test('a Bash command that names it anywhere passes the first test', () => {
     expect(namesPersonas('cat /home/u/.claude/personas.md')).toBe(true)
     expect(namesPersonas('grep -n Sam PERSONAS.md')).toBe(true)
     expect(namesPersonas('ls /home/u/.claude')).toBe(false)
+  })
+
+  test('the paths a command names, as written', () => {
+    expect(personasPaths('cat ~/notes/personas.md | head')).toEqual(['~/notes/personas.md'])
+    expect(personasPaths('diff "a/personas.md" b/PERSONAS.md')).toEqual(['a/personas.md', 'b/PERSONAS.md'])
+    expect(personasPaths('cat personas.md.bak')).toEqual([])
+  })
+
+  test('a path resolves against home and the working folder', () => {
+    expect(resolvePath('~/n/personas.md', '/w', '/home/u')).toBe('/home/u/n/personas.md')
+    expect(resolvePath('$HOME/personas.md', '/w', '/home/u/')).toBe('/home/u/personas.md')
+    expect(resolvePath('/abs/personas.md', '/w', '/home/u')).toBe('/abs/personas.md')
+    expect(resolvePath('personas.md', '/w/', '/home/u')).toBe('/w/personas.md')
+  })
+
+  test("it counts only when the output carries the file's text", () => {
+    const file = 'Test reader: a placeholder, not a real person.\nshort\n'
+    expect(quotesFile('1\tTest reader: a placeholder, not a real person.\n', file)).toBe(true)
+    expect(quotesFile('docs/guide.md:337: a file named personas.md was read\n', file)).toBe(false)
+    expect(quotesFile('tiny', 'tiny\n')).toBe(true)
+    expect(quotesFile('anything', '')).toBe(false)
+  })
+
+  test('with no file to compare, a reading command on it counts', () => {
+    expect(printsPersonas('cat ~/notes/personas.md')).toBe(true)
+    expect(printsPersonas('cd /x && head -n 5 personas.md')).toBe(true)
+    expect(printsPersonas('grep -rn personas.md docs')).toBe(false)
+    expect(printsPersonas('git log -- personas.md')).toBe(false)
+  })
+
+  test("a Bash result's output, answered or errored", () => {
+    expect(bashOutput({ result: { stdout: 'out', stderr: 'err' } })).toBe('out\nerr')
+    expect(bashOutput({ isError: true, text: 'Exit code 1\nboom', result: 'x' })).toBe('Exit code 1\nboom')
+    expect(bashOutput({ deny: 'no' })).toBe('')
   })
 })
 

@@ -334,7 +334,9 @@ and do nothing without it; on Windows they also need Git Bash.
   file stays private. A file written with Write, Edit or NotebookEdit counts
   as persona-derived when it starts with `<!-- daikenja:private -->`, or when
   a file named `personas.md` was read earlier in the conversation (a Read of
-  it, or a Bash command that names it), by Claude or by a subagent. Such a
+  it, or a Bash command whose output shows its text; a command that only
+  mentions the name, like a search for it, does not count), by Claude or by
+  a subagent. Such a
   file is refused outside the session's scratch folder, and after a read of
   `personas.md` it is also refused unless its first line is that marker. The
   read counts for the rest of the conversation, so later unrelated files need

@@ -239,7 +239,11 @@ Paths: `hooks/`, `scripts/claude-with-token`, `tests/usage-gate.test.ts`, `tests
   `tool.call`, and fails closed once it has judged a write persona-derived.**
   — a write counts when its new text or the file it leaves starts with
   `<!-- daikenja:private -->`, or when `personas.md` was read earlier in the
-  conversation (a Read of it, or a Bash command naming it). It is refused
+  conversation (a Read of it, or a Bash command whose output carries its
+  text: at `tool.run`, a command naming the file has its output compared
+  with the lines of 16 characters or more of each `personas.md` it names, so
+  a grep for the name does not count; when no named file can be read, a
+  reading command such as `cat` or `head` on it counts). It is refused
   outside the scratch folder (both paths resolved through links), and after
   such a read also unless the file's first line is the marker; an Edit is
   judged by the file it leaves, and one whose file cannot be read is refused
@@ -254,8 +258,10 @@ Paths: `hooks/`, `scripts/claude-with-token`, `tests/usage-gate.test.ts`, `tests
   through Bash or an MCP tool. Rejected: `$.state` (it needs a types
   contract in the manifest, a new shipped folder, for one flag), and
   counting only main-loop reads (a subagent's digest of the personas file
-  would escape). Revisit: if Bash redirects of persona content turn up, or
-  the conversation-long hold proves too costly.
+  would escape), and counting any Bash command that names the file (a grep
+  for the name in this repository blocked every later write). Revisit: if
+  Bash redirects of persona content turn up, or the conversation-long hold
+  proves too costly.
 
 ## Legacy install
 

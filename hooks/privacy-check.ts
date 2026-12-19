@@ -5,7 +5,8 @@
 // A write to a file (Write, Edit, NotebookEdit) counts as persona-derived when
 // its new text starts with the marker, when the file it leaves starts with the
 // marker, or when `personas.md` was read earlier in the conversation (a Read of
-// it, or a Bash command that names it), by the main loop or any subagent. That last signal lasts the rest of the conversation, so it also
+// it, or a Bash command whose output carries its text), by the main loop or any
+// subagent. That last signal lasts the rest of the conversation, so it also
 // holds unrelated writes there. A persona-derived write is refused outside the
 // scratch folder, and after a read of `personas.md` also when the file it
 // leaves does not start with the marker.
@@ -41,9 +42,63 @@ export function isPersonasPath(path: string): boolean {
   return name.toLowerCase() === PERSONAS_FILE
 }
 
-/** Whether a shell command names the personas file anywhere. */
+/** Whether a shell command names the personas file anywhere: the cheap first test. */
 export function namesPersonas(command: string): boolean {
   return command.toLowerCase().includes(PERSONAS_FILE)
+}
+
+/** The paths a shell command names whose file is personas.md, as written. */
+export function personasPaths(command: string): string[] {
+  return [...command.matchAll(/[^\s'"`|;&<>()]*personas\.md(?![\w.-])/gi)].map(match => match[0])
+}
+
+/** A path from a command, resolved against the home folder and the working folder. */
+export function resolvePath(path: string, cwd: string, home: string): string {
+  const fromHome = /^(?:~|\$HOME|\$\{HOME\})([\\/].*)$/.exec(path)
+  if (fromHome !== null) return `${home.replace(/[\\/]+$/, '')}${fromHome[1]}`
+  if (path.startsWith('/') || /^[A-Za-z]:[\\/]/.test(path)) return path
+
+  return `${cwd.replace(/[\\/]+$/, '')}/${path}`
+}
+
+/** The shortest line of the personas file that counts as quoted on its own. */
+export const MIN_QUOTE = 16
+
+/**
+ * Whether a command's output carries the personas file's text: any of its
+ * lines of `MIN_QUOTE` characters or more, or the whole text when it has none.
+ */
+export function quotesFile(output: string, fileText: string): boolean {
+  const lines = fileText
+    .split('\n')
+    .map(line => line.trim())
+    .filter(line => line.length >= MIN_QUOTE)
+  if (lines.length === 0) {
+    const whole = fileText.trim()
+
+    return whole !== '' && output.includes(whole)
+  }
+
+  return lines.some(line => output.includes(line))
+}
+
+/**
+ * Whether a command prints the personas file by a reading command: the
+ * fallback when the file itself cannot be found to compare against.
+ */
+export function printsPersonas(command: string): boolean {
+  return /(?:^|[;&|(]|\s)(?:cat|head|tail|less|more|bat|sed|awk|nl|tac|strings|xxd|od)\s[^;&|]*personas\.md/i.test(command)
+}
+
+/** A Bash call's output as the model read it, for the comparison. */
+export function bashOutput(result: { deny?: string; isError?: true; text?: string; result?: unknown }): string {
+  if (typeof result.deny === 'string') return ''
+  if (typeof result.text === 'string') return result.text
+  const record = result.result as { stdout?: unknown; stderr?: unknown } | undefined
+  const stdout = typeof record?.stdout === 'string' ? record.stdout : ''
+  const stderr = typeof record?.stderr === 'string' ? record.stderr : ''
+
+  return `${stdout}\n${stderr}`
 }
 
 /** A text's first line, without a carriage return. */
@@ -197,6 +252,35 @@ export async function notePersonasRead($: EngineInterface, check: PrivacyCheck):
     }
   } catch {
     // The module's note stands; only a reload could forget the read.
+  }
+}
+
+/**
+ * Notes a Bash command as a read of the personas file when its output carries
+ * that file's text. A command that only names the file (a grep for the name,
+ * a `git log -- personas.md`) does not count. When no file it names can be
+ * read to compare against, a reading command (`cat`, `head`, ...) on it counts;
+ * an error falls back to that same test.
+ */
+export async function noteBashRead($: EngineInterface, check: PrivacyCheck, command: string, output: string): Promise<void> {
+  if (!namesPersonas(command)) return
+  try {
+    const cwd = await $.session.cwd()
+    const home = (await $.process.hookEnv()).HOME ?? ''
+    let compared = false
+    for (const path of personasPaths(command)) {
+      const text = await readText($, resolvePath(path, cwd, home))
+      if (text === null) continue
+      compared = true
+      if (quotesFile(output, text)) {
+        await notePersonasRead($, check)
+
+        return
+      }
+    }
+    if (!compared && printsPersonas(command)) await notePersonasRead($, check)
+  } catch {
+    if (printsPersonas(command)) await notePersonasRead($, check)
   }
 }
 

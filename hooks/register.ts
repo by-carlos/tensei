@@ -4,7 +4,7 @@ import type { Register } from 'claude-code'
 
 import { KEEP_ALIVE_TAKEOVER, armKeepAlive, disarmKeepAlive, skillPingCount } from './keep-alive'
 import { trimBashResult } from './output-trim'
-import { FAIL_CLOSED, PrivacyCheck, isPersonasPath, judgeWrite, namesPersonas, notePersonasRead } from './privacy-check'
+import { FAIL_CLOSED, PrivacyCheck, bashOutput, isPersonasPath, judgeWrite, noteBashRead, notePersonasRead } from './privacy-check'
 import { ToolDeferral, keptFamilies, recordCalls, shouldDefer } from './tool-deferral'
 import { UsageGate, judgeLaunch } from './usage-gate'
 
@@ -92,12 +92,6 @@ export const register: Register = on => {
     return next(e)
   })
 
-  on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
-    if (namesPersonas(e.command)) await notePersonasRead($, privacy)
-
-    return next(e)
-  })
-
   // The persona privacy check fails closed once it has judged a write persona-derived.
   on('tool.call', { tool: ['Write', 'Edit', 'NotebookEdit'] }, async ($, e, next) => {
     const refused = await judgeWrite($, privacy, e)
@@ -105,8 +99,10 @@ export const register: Register = on => {
     return refused === null ? next(e) : { deny: refused }
   }).catch(($, e, next) => (next.called || !privacy.wasJudged(e.tool_use_id) ? next(e) : { deny: FAIL_CLOSED }))
 
+  // A Bash command counts as a read of the personas file when its output carries that file's text.
   on('tool.run', { tool: 'Bash' }, async ($, e, next) => {
     const result = await next(e)
+    await noteBashRead($, privacy, e.command, bashOutput(result))
 
     return trimBashResult($, e.tool_use_id, result)
   })
