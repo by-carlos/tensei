@@ -164,7 +164,7 @@ Paths: `skills/keep-alive/`, `hooks/keep-alive.ts`, `hooks/register.ts`, `agents
 
 ## Hooks
 
-Paths: `hooks/`, `scripts/claude-with-token`, `tests/usage-gate.test.ts`, `tests/output-trim.test.ts`, `tests/tool-deferral.test.ts`
+Paths: `hooks/`, `scripts/claude-with-token`, `tests/usage-gate.test.ts`, `tests/output-trim.test.ts`, `tests/tool-deferral.test.ts`, `tests/privacy-check.test.ts`
 
 - **The guard, lint and session-end hooks and the token script ship in Tensei,
   and the hooks are always on, with no per-user setting.** — the rules they
@@ -235,6 +235,27 @@ Paths: `hooks/`, `scripts/claude-with-token`, `tests/usage-gate.test.ts`, `tests
   find), and grouping MCP tools one by one (one server's tools are used
   together, and per-tool history would defer half a server). Revisit: if
   10 sessions proves too few or too many, or a deferred tool is missed often.
+- **The persona privacy check guards Write, Edit and NotebookEdit at
+  `tool.call`, and fails closed once it has judged a write persona-derived.**
+  — a write counts when its new text or the file it leaves starts with
+  `<!-- daikenja:private -->`, or when `personas.md` was read earlier in the
+  conversation (a Read of it, or a Bash command naming it). It is refused
+  outside the scratch folder (both paths resolved through links), and after
+  such a read also unless the file's first line is the marker; an Edit is
+  judged by the file it leaves, and one whose file cannot be read is refused
+  with a pointer to Write. The read counts from any loop, a subagent's too:
+  the subagent's report carries what it read into the main loop, and the
+  record is keyed by session id, which a subagent shares. It lasts the rest
+  of the conversation, so unrelated writes to the scratch folder need the
+  marker too, a cost accepted for a simple, safe rule. The read is kept in
+  the module and in `$.store` (session ids only, the last 50), so a reload
+  keeps it. An error after the judgement refuses the write (the hook's
+  `.catch`); any earlier error lets it through. Not covered: files written
+  through Bash or an MCP tool. Rejected: `$.state` (it needs a types
+  contract in the manifest, a new shipped folder, for one flag), and
+  counting only main-loop reads (a subagent's digest of the personas file
+  would escape). Revisit: if Bash redirects of persona content turn up, or
+  the conversation-long hold proves too costly.
 
 ## Legacy install
 

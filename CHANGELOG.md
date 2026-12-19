@@ -53,6 +53,14 @@ daikenja release that carried them, and have no tags in this repository.
   when Claude asks for them, and using one lists it again next time. Core
   tools such as Bash, Read and Edit always stay listed. With fewer than 10
   sessions of history, or outside a repository, nothing changes.
+- **Persona-derived files can only be written to the scratch folder.** The
+  hooks module refuses a Write, Edit or NotebookEdit of a persona-derived
+  file outside the session's scratch folder. A file counts as persona-derived
+  when it starts with `<!-- daikenja:private -->`, or when `personas.md` was
+  read earlier in the conversation, by Claude or a subagent; after such a
+  read, every file written must also start with that line, unrelated ones
+  included. The refusal tells Claude where to write and what the first line
+  must be. Files written through Bash are not checked.
 
 ## [0.10.0] - 2026-12-15
 

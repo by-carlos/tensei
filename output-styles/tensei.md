@@ -338,7 +338,8 @@ where it differs.
 - **Persona-derived output stays private.** Anything derived from the
   personas file (`personas.md`, the notes on real people) is written only to
   the session's scratch folder, never to the working folder or any
-  repository, and its first line is exactly `<!-- daikenja:private -->`.
+  repository, and its first line is exactly `<!-- daikenja:private -->`
+  (a hook refuses file-tool writes that break this; Bash writes are yours).
   That covers a role-play review written as or about a named person, a reply
   plan built around a person's predicted reaction, and any digest that
   quotes either. It holds for a subagent's output too: its brief names a

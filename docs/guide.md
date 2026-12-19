@@ -329,6 +329,18 @@ and do nothing without it; on Windows they also need Git Bash.
   made once per conversation and never changes during it, so the prompt
   cache is kept. Outside a repository, or with fewer than 10 sessions of
   history, nothing changes. Nothing is ever removed.
+- **Persona privacy check** (`hooks/privacy-check.ts`, in the same hooks
+  module). It enforces the rule that anything derived from your personas
+  file stays private. A file written with Write, Edit or NotebookEdit counts
+  as persona-derived when it starts with `<!-- daikenja:private -->`, or when
+  a file named `personas.md` was read earlier in the conversation (a Read of
+  it, or a Bash command that names it), by Claude or by a subagent. Such a
+  file is refused outside the session's scratch folder, and after a read of
+  `personas.md` it is also refused unless its first line is that marker. The
+  read counts for the rest of the conversation, so later unrelated files need
+  the marker too; start a new conversation to clear it. With no scratch
+  folder, nothing persona-derived is written. Files written through Bash
+  commands are not checked.
 - **Back to `main`** (`session-end-return-to-main`). When a session ends on a
   branch whose pull request is merged, or whose remote branch is gone and has no
   pull request, and nothing tracked is uncommitted, the repository is switched

@@ -4,6 +4,7 @@ import type { Register } from 'claude-code'
 
 import { KEEP_ALIVE_TAKEOVER, armKeepAlive, disarmKeepAlive, skillPingCount } from './keep-alive'
 import { trimBashResult } from './output-trim'
+import { FAIL_CLOSED, PrivacyCheck, isPersonasPath, judgeWrite, namesPersonas, notePersonasRead } from './privacy-check'
 import { ToolDeferral, keptFamilies, recordCalls, shouldDefer } from './tool-deferral'
 import { UsageGate, judgeLaunch } from './usage-gate'
 
@@ -13,6 +14,7 @@ export const register: Register = on => {
   let pings: number | null = null
   const gate = new UsageGate()
   const deferral = new ToolDeferral()
+  const privacy = new PrivacyCheck()
 
   // Decide the conversation's tool deferral before its first request.
   on('session.start', async ($, e, next) => {
@@ -82,6 +84,26 @@ export const register: Register = on => {
 
     return { deny: KEEP_ALIVE_TAKEOVER }
   })
+
+  // A read of the personas file, by any loop, marks the conversation.
+  on('tool.call', { tool: 'Read' }, async ($, e, next) => {
+    if (isPersonasPath(e.file_path)) await notePersonasRead($, privacy)
+
+    return next(e)
+  })
+
+  on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
+    if (namesPersonas(e.command)) await notePersonasRead($, privacy)
+
+    return next(e)
+  })
+
+  // The persona privacy check fails closed once it has judged a write persona-derived.
+  on('tool.call', { tool: ['Write', 'Edit', 'NotebookEdit'] }, async ($, e, next) => {
+    const refused = await judgeWrite($, privacy, e)
+
+    return refused === null ? next(e) : { deny: refused }
+  }).catch(($, e, next) => (next.called || !privacy.wasJudged(e.tool_use_id) ? next(e) : { deny: FAIL_CLOSED }))
 
   on('tool.run', { tool: 'Bash' }, async ($, e, next) => {
     const result = await next(e)
