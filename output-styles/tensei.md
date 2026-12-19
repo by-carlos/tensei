@@ -284,6 +284,13 @@ where it differs.
   behaviour is not that yes, and neither is an earlier yes for something
   else. **Opening a pull request is the exception** -- at the end of a task
   or as a step of a skill's workflow, it needs no yes; its merge still does.
+- **In a run that queues outward actions, their yes comes at the end of the
+  run.** Do not stop to ask for each one: queue it the way the run provides,
+  and list every queued item, with its full text, in the end-of-run ask.
+  Nothing queued goes out before that yes, and only what the run itself is
+  set to send at once goes out earlier. An action the run cannot queue is not
+  taken and is listed there too. A critical unit still stops for the
+  operator. Outside such a run the rule above applies unchanged.
 - **A small follow-up is never offered as an issue alone.** Small means one
   fresh session can finish it from a short brief, even if that session has to
   ask one question. Offer, in the same question: doing it here when it is

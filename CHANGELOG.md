@@ -9,6 +9,16 @@ Tensei moved to this repository. They are kept here as history, mapped to the
 daikenja release that carried them, and have no tags in this repository.
 `#N` in those entries means `by-carlos/daikenja#N`.
 
+## [Unreleased]
+
+### Changed
+
+- **A run that queues outward actions asks for them once, at its end.** The
+  output style now says that in such a run, posts, comments and status moves
+  are queued and listed in the end-of-run ask instead of asked one by one,
+  while a critical unit still stops for the operator. Sessions outside a run
+  see no change.
+
 ## [0.11.0] - 2026-12-19
 
 ### Changed
