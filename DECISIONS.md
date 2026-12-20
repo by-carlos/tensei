@@ -106,24 +106,21 @@ Paths: `output-styles/`
 
 Paths: `output-styles/`
 
-- **A session whose remaining work moved to another session archives itself
-  after one yes, and the rule lives in the output style.** — as of
-  2026-12-11 in the desktop app, each turn a side session ends wakes an idle
-  parent, billed on the parent's whole context; archiving `"self"` stops it
-  and leaves a card-started child running. The app's tool description asks
-  for an explicit yes before archiving, and the style is the one place that
-  sees cards, started sessions and hand-offs alike. Rejected: detaching only
-  (a card the user started cannot be detached, so its wakes go on), archiving
-  without asking (the app's instruction), only the handoff skill (misses
-  cards and starts outside it), answering each wake briefly (still billed on
-  the full context), and one maintainer's private files (do not travel).
-  Revisit: if the app stops waking a parent, or lets the agent detach a
-  card-started session. Source: by-carlos/tensei#26
-- **The archive question rides on an existing question, never a new one.** —
-  "End of work" settled one merge question at the close; a second dialog
-  brings back the wait it removed. Archiving self is the last call, after the
-  closing message, because the conversation ends before its result returns.
-  Revisit: if archiving self starts returning a result.
+- **Card sessions are moved to top level by the hooks module; the user
+  archives the old session.** — as of 2026-12-20 in the desktop app on an SSH
+  host, a module's `detach_session` call moved a clicked card's session,
+  although the tool's description says a suggested task is refused, and its
+  `list_sessions` calls answered. Its `archive_session` call was refused.
+  Each turn a nested session ends wakes its parent, billed on the parent's
+  whole context; once moved it does not. Sessions started directly stay
+  nested: they are delegated work. Rejected: asking to archive (each answer
+  is a turn on the full context), a 1-day inactive auto-archive (takes
+  sessions worth keeping), and marking the brief so the child moves itself
+  (rewrites the model's call). Replaces the self-archive rule of
+  by-carlos/tensei#26. Revisit: if the app stops waking a parent, lets a
+  module archive, or refuses the move.
+- **The style never asks to archive the current session.** — the answer costs
+  a turn; a one-line mention costs none. Revisit: if archiving becomes free.
 - **Keep-alive does not arm on a turn whose work moved out.** — its pings are
   the full-context turns this rule removes. Revisit: never.
 
