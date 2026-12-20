@@ -124,6 +124,19 @@ Paths: `output-styles/`
 - **Keep-alive does not arm on a turn whose work moved out.** — its pings are
   the full-context turns this rule removes. Revisit: never.
 
+## Runs
+
+Paths: `output-styles/`
+
+- **In a run that queues outward actions, the style asks for them once, in the
+  end-of-run ask, and critical work keeps its gates.** — the operator is away
+  during a run, so a question per post, comment or status move would stop it.
+  The style only says what the session does; which run queues, what counts as
+  critical and how the queue is executed stay in the plugin that runs it.
+  Rejected: asking at the moment (stops the run), and repeating the run's flags
+  in the style (two places to drift). Revisit: if a queued action turns out to
+  need its answer before the run ends.
+
 ## Idle cache and API questions
 
 Paths: `skills/keep-alive/`, `hooks/keep-alive.ts`, `hooks/register.ts`, `agents/`,
