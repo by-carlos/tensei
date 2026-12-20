@@ -225,8 +225,8 @@ pull request the work belongs to, or a decision log you already keep.
   request. The app may ask you to approve the effort change itself.
 - **A session started from a card stands on its own.** In the desktop app,
   Tensei's hooks module watches for the card's session and moves it to top
-  level within about 30 seconds of its start, with no model turn, so it never
-  wakes the session that proposed it. Sessions Claude starts directly stay
+  level shortly after it starts, with no model turn, so it stops waking
+  the session that proposed it. Sessions Claude starts directly stay
   nested. When all the remaining work has moved, Claude says the old session
   can be archived, and leaves that to you. If the app refuses the move, a
   notice tells you to detach it by hand. At a task's close, archiving the
