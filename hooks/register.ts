@@ -2,7 +2,7 @@
 
 import type { Register } from 'claude-code'
 
-import { DISMISS_TOOL, START_TOOL, noteDismiss, noteStart, watchCards } from './detach-cards'
+import { noteDismiss, noteStart, watchCards } from './detach-cards'
 import { KEEP_ALIVE_TAKEOVER, armKeepAlive, disarmKeepAlive, skillPingCount } from './keep-alive'
 import { trimBashResult } from './output-trim'
 import { FAIL_CLOSED, PrivacyCheck, bashOutput, isPersonasPath, judgeWrite, noteBashRead, notePersonasRead } from './privacy-check'
@@ -89,7 +89,7 @@ export const register: Register = on => {
   })
 
   // Card sessions are moved to top level (detach-cards.ts).
-  on('tool.call', { tool: START_TOOL }, async ($, e, next) => {
+  on('tool.call', { tool: 'mcp__ccd_session__start_session' }, async ($, e, next) => {
     const result = await next(e)
     if (e.agentId === undefined && typeof result.deny !== 'string' && result.isError !== true) {
       await noteStart($, e as never, result.text ?? '')
@@ -98,7 +98,7 @@ export const register: Register = on => {
     return result
   }).catch(($, e, next) => next(e))
 
-  on('tool.call', { tool: DISMISS_TOOL }, async ($, e, next) => {
+  on('tool.call', { tool: 'mcp__ccd_session__dismiss_task' }, async ($, e, next) => {
     const result = await next(e)
     const taskId = (e as { task_id?: unknown }).task_id
     if (typeof result.deny !== 'string' && typeof taskId === 'string') await noteDismiss($, taskId)

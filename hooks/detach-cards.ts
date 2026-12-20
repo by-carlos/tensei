@@ -10,8 +10,6 @@
 
 import type { EngineInterface } from 'claude-code'
 
-export const START_TOOL = 'mcp__ccd_session__start_session'
-export const DISMISS_TOOL = 'mcp__ccd_session__dismiss_task'
 const LIST_TOOL = 'mcp__ccd_session_mgmt__list_sessions'
 const DETACH_TOOL = 'mcp__ccd_session_mgmt__detach_session'
 
