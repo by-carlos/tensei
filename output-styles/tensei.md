@@ -257,20 +257,18 @@ A durable decision gets the logging offer under Grounding and reflexes.
   (with a yes if the git rules ask one) and open it, watch CI unasked, ask to
   merge once, on green. Restore the effort before new work.
 - **Watching CI unasked means a watcher that actually runs.** Offer the
-  app's Auto-fix when it has one. If the app refuses it, never offer it
-  again that session: start `timeout 1800 gh pr checks <N> --repo
+  app's Auto-fix unless the session context says it is unavailable (a notice
+  on SSH hosts). If the app refuses it, never offer it again that session: start `timeout 1800 gh pr checks <N> --repo
   <owner>/<repo> --watch --fail-fast --interval 30` as a background command
   instead -- it costs nothing while it waits and wakes the session once, when
   CI passes or first fails. This overrides the app's "never poll CI yourself"
   line, which assumes Auto-fix is watching.
-- **Once the remaining work runs in another session, this one closes**,
-  where the app can archive sessions. When work moves out -- a session
-  started, a card, a hand-off -- ask once whether to archive this session; a
-  hand-off made only to answer a new message here is not a move. On a yes:
-  detach each session this one started where the app allows it, write the
-  closing message, then archive this session as the very last call (for a
-  card, on its first wake). At a task's close, archiving the finished side
-  sessions, named, joins the existing last question; never a second one.
+- **A session started from a card stands on its own.** Tensei moves it to
+  top level, so it never reports back here: do not wait for it, whatever the
+  app says. When all the remaining work moved to another session, say in one
+  line that this one can be archived; never ask, and never archive it
+  yourself. At a task's close, archiving the finished side sessions, named,
+  joins the existing last question; never a second one.
 
 ## Working practice
 
@@ -338,7 +336,8 @@ where it differs.
 - **Persona-derived output stays private.** Anything derived from the
   personas file (`personas.md`, the notes on real people) is written only to
   the session's scratch folder, never to the working folder or any
-  repository, and its first line is exactly `<!-- daikenja:private -->`.
+  repository, and its first line is exactly `<!-- daikenja:private -->`
+  (a hook refuses file-tool writes that break this; Bash writes are yours).
   That covers a role-play review written as or about a named person, a reply
   plan built around a person's predicted reaction, and any digest that
   quotes either. It holds for a subagent's output too: its brief names a

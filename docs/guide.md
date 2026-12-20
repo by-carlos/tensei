@@ -223,14 +223,15 @@ pull request the work belongs to, or a decision log you already keep.
   request, watches the checks without asking, and asks you once about merging
   when they pass. If pushing needs your yes, one covers the push and the pull
   request. The app may ask you to approve the effort change itself.
-- **A session closes once its work has moved on.** In the desktop app, when
-  the remaining work goes to another session (one it starts, a card you
-  start, or a hand-off), it asks you once whether to archive itself. On a
-  yes it detaches the sessions it started where the app allows, writes its
-  closing message, and archives itself, so it is no longer woken -- and
-  billed a turn on its whole conversation -- each time that other session
-  finishes a turn. At a task's close, archiving the side sessions that have
-  finished is offered inside the last question it already asks.
+- **A session started from a card stands on its own.** In the desktop app,
+  Tensei's hooks module watches for the card's session and moves it to top
+  level shortly after it starts, with no model turn, so it stops waking
+  the session that proposed it. Sessions Claude starts directly stay
+  nested. When all the remaining work has moved, Claude says the old session
+  can be archived, and leaves that to you. If the app refuses the move, a
+  notice tells you to detach it by hand. At a task's close, archiving the
+  side sessions that have finished is offered inside the last question it
+  already asks.
 - **A model or effort switch is checked first.** When you ask it to switch
   this session, it reads what the session is already on and changes only
   what differs, so you never get an approval prompt for a change that does
@@ -302,11 +303,58 @@ and do nothing without it; on Windows they also need Git Bash.
   sends one short background request every 55 minutes until your next
   message. It stops when that stops being cheaper than one rewrite, when the
   cache has gone cold, or in a session nobody is watching.
+- **Usage-limit gate** (`hooks/usage-gate.ts`, in the same hooks module).
+  Before a costly launch, it reads your account's five-hour usage window.
+  Costly means any workflow, a subagent on Opus at medium effort or higher,
+  on Sonnet at high or higher, or on Fable, or the third subagent in one turn;
+  a subagent that names no model or effort is judged by the session's. At 90%
+  or more of the window, the launch is refused and Claude asks you whether to
+  wait for the reset (the time is given), run anyway or run cheaper. Your
+  answer lets launches through until that turn ends. With no usage reading,
+  as off a subscription, every launch runs.
+- **Output trimming** (`hooks/output-trim.ts`, in the same hooks module).
+  When a Bash command's stdout or stderr runs past 200 lines, the whole
+  output is saved to `bash-output/` in the session's scratch folder, and
+  Claude reads only the first and last 60 lines plus that file's path, so a
+  long log costs little context and stays one read away. A command that
+  fails, an image, a command moved to the background, and a session with no
+  scratch folder keep their output whole.
+- **Tool deferral** (`hooks/tool-deferral.ts`, in the same hooks module).
+  It records which tools each repository's sessions call, grouped by MCP
+  server or by built-in tool. When a conversation starts, the groups that
+  the repository's last 10 sessions never used move behind tool search:
+  their full descriptions are left out of the prompt, and Claude loads one
+  by name when it needs it. Using a deferred tool lists it again from the
+  next conversation. Bash, Read, Edit, Write, Glob, Grep, Agent, Skill,
+  AskUserQuestion and tool search itself always stay listed. The choice is
+  made once per conversation and never changes during it, so the prompt
+  cache is kept. Outside a repository, or with fewer than 10 sessions of
+  history, nothing changes. Nothing is ever removed.
+- **Persona privacy check** (`hooks/privacy-check.ts`, in the same hooks
+  module). It enforces the rule that anything derived from your personas
+  file stays private. A file written with Write, Edit or NotebookEdit counts
+  as persona-derived when it starts with `<!-- daikenja:private -->`, or when
+  a file named `personas.md` was read earlier in the conversation (a Read of
+  it, or a Bash command whose output shows its text; a command that only
+  mentions the name, like a search for it, does not count), by Claude or by
+  a subagent. Such a
+  file is refused outside the session's scratch folder, and after a read of
+  `personas.md` it is also refused unless its first line is that marker. The
+  read counts for the rest of the conversation, so later unrelated files need
+  the marker too; start a new conversation to clear it. With no scratch
+  folder, nothing persona-derived is written. Files written through Bash
+  commands are not checked.
 - **Back to `main`** (`session-end-return-to-main`). When a session ends on a
   branch whose pull request is merged, or whose remote branch is gone and has no
   pull request, and nothing tracked is uncommitted, the repository is switched
   to `main`. Anything else is left as it was. It finishes in the background a
   few seconds after the session ends, and prints nothing.
+- **No Auto-fix on SSH hosts** (`session-start-ssh-no-auto-fix`). The desktop
+  app's Auto-fix for pull request CI does not exist in a session that runs on
+  an SSH host. When the session starts there (`CLAUDE_SSH_CHILD` or
+  `SSH_CONNECTION` is set), the hook tells Claude never to offer it and to
+  watch CI with a background `gh pr checks --watch` command instead. Elsewhere
+  it prints nothing.
 
 **`claude-with-token`** is a script, not a hook. It takes the same arguments as
 `claude`. On Windows, when the session has no `CLAUDE_CODE_OAUTH_TOKEN`, it

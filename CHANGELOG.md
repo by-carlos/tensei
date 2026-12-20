@@ -11,7 +11,28 @@ daikenja release that carried them, and have no tags in this repository.
 
 ## [Unreleased]
 
+### Added
+
+- **Sessions started from a card move to top level by themselves.** The hooks
+  module watches for a proposed card's session and detaches it, so it no
+  longer wakes the session that proposed it on every turn. Sessions Claude
+  starts directly stay nested.
+
 ### Changed
+
+- **Claude no longer asks to archive a session whose work moved on.** It says
+  in one line that the session can be archived, and leaves that to you.
+
+## [0.11.0] - 2026-12-19
+
+### Changed
+
+- **A session on an SSH host no longer offers Auto-fix.** The desktop app's
+  Auto-fix does not exist there, yet the app's prompt kept getting it offered.
+  A new session-start hook (`session-start-ssh-no-auto-fix`) tells such a
+  session never to offer it and to watch CI with the background `gh pr checks`
+  command. The style's CI line now defers to that notice. Sessions off SSH
+  see no change.
 
 - **Auto keep-alive no longer arms on a turn that ends with a dialog.** An
   open dialog blocks the pings, so arming there did nothing useful. A merge
@@ -28,6 +49,32 @@ daikenja release that carried them, and have no tags in this repository.
   until the next message, which reads the cache once and adds no turn to the
   conversation. It stops at the break-even point, on a cold cache, or in a
   session nobody is watching. Elsewhere the skill's pings run as before.
+- **A usage-limit gate stops costly launches near the five-hour limit.** The
+  hooks module refuses a workflow, an expensive subagent (Opus from medium
+  effort, Sonnet from high, any Fable) or a third subagent in one turn when
+  the account's five-hour window is at 90% or more, and Claude asks whether
+  to wait for the reset, run anyway or run cheaper. The answer lets launches
+  through until that turn ends. Without a usage reading it does nothing.
+- **Long Bash output is trimmed to its head and tail.** When a command's
+  stdout or stderr runs past 200 lines, the hooks module saves the whole
+  output to a file in the session's scratch folder, and Claude reads the
+  first and last 60 lines plus that file's path. Errors, images, background
+  commands and sessions without a scratch folder keep their output whole.
+- **Tools a repository never uses wait behind tool search.** The hooks module
+  records which tools each repository's sessions call, grouped by MCP server
+  or by built-in tool. A new conversation lists in full only the groups that
+  the repository's last 10 sessions used; the rest load through tool search
+  when Claude asks for them, and using one lists it again next time. Core
+  tools such as Bash, Read and Edit always stay listed. With fewer than 10
+  sessions of history, or outside a repository, nothing changes.
+- **Persona-derived files can only be written to the scratch folder.** The
+  hooks module refuses a Write, Edit or NotebookEdit of a persona-derived
+  file outside the session's scratch folder. A file counts as persona-derived
+  when it starts with `<!-- daikenja:private -->`, or when `personas.md` was
+  read earlier in the conversation, by Claude or a subagent; after such a
+  read, every file written must also start with that line, unrelated ones
+  included. The refusal tells Claude where to write and what the first line
+  must be. Files written through Bash are not checked.
 
 ## [0.10.0] - 2026-12-15
 
@@ -245,7 +292,8 @@ Shipped in daikenja 0.9.0.
   backed up first. Query mechanics covers the case where no user reply
   separates the substance turn from the dialog turn. (#238)
 
-[Unreleased]: https://github.com/by-carlos/tensei/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/by-carlos/tensei/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/by-carlos/tensei/releases/tag/v0.11.0
 [0.10.0]: https://github.com/by-carlos/tensei/releases/tag/v0.10.0
 [0.9.1]: https://github.com/by-carlos/tensei/releases/tag/v0.9.1
 [0.9.0]: https://github.com/by-carlos/tensei/releases/tag/v0.9.0
