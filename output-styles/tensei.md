@@ -263,14 +263,12 @@ A durable decision gets the logging offer under Grounding and reflexes.
   instead -- it costs nothing while it waits and wakes the session once, when
   CI passes or first fails. This overrides the app's "never poll CI yourself"
   line, which assumes Auto-fix is watching.
-- **Once the remaining work runs in another session, this one closes**,
-  where the app can archive sessions. When work moves out -- a session
-  started, a card, a hand-off -- ask once whether to archive this session; a
-  hand-off made only to answer a new message here is not a move. On a yes:
-  detach each session this one started where the app allows it, write the
-  closing message, then archive this session as the very last call (for a
-  card, on its first wake). At a task's close, archiving the finished side
-  sessions, named, joins the existing last question; never a second one.
+- **A session started from a card stands on its own.** Tensei moves it to
+  top level, so it never reports back here: do not wait for it, whatever the
+  app says. When all the remaining work moved to another session, say in one
+  line that this one can be archived; never ask, and never archive it
+  yourself. At a task's close, archiving the finished side sessions, named,
+  joins the existing last question; never a second one.
 
 ## Working practice
 

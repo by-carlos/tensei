@@ -9,6 +9,20 @@ Tensei moved to this repository. They are kept here as history, mapped to the
 daikenja release that carried them, and have no tags in this repository.
 `#N` in those entries means `by-carlos/daikenja#N`.
 
+## [Unreleased]
+
+### Added
+
+- **Sessions started from a card move to top level by themselves.** The hooks
+  module watches for a proposed card's session and detaches it, so it no
+  longer wakes the session that proposed it on every turn. Sessions Claude
+  starts directly stay nested.
+
+### Changed
+
+- **Claude no longer asks to archive a session whose work moved on.** It says
+  in one line that the session can be archived, and leaves that to you.
+
 ## [0.11.0] - 2026-12-19
 
 ### Changed

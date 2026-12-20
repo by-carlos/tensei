@@ -2,6 +2,7 @@
 
 import type { Register } from 'claude-code'
 
+import { noteDismiss, noteStart, watchCards } from './detach-cards'
 import { KEEP_ALIVE_TAKEOVER, armKeepAlive, disarmKeepAlive, skillPingCount } from './keep-alive'
 import { trimBashResult } from './output-trim'
 import { FAIL_CLOSED, PrivacyCheck, bashOutput, isPersonasPath, judgeWrite, noteBashRead, notePersonasRead } from './privacy-check'
@@ -19,6 +20,8 @@ export const register: Register = on => {
   // Decide the conversation's tool deferral before its first request.
   on('session.start', async ($, e, next) => {
     await keptFamilies($, deferral)
+    // A card proposed before a restart or reload is still awaited.
+    await watchCards($)
 
     return next(e)
   })
@@ -84,6 +87,24 @@ export const register: Register = on => {
 
     return { deny: KEEP_ALIVE_TAKEOVER }
   })
+
+  // Card sessions are moved to top level (detach-cards.ts).
+  on('tool.call', { tool: 'mcp__ccd_session__start_session' }, async ($, e, next) => {
+    const result = await next(e)
+    if (e.agentId === undefined && typeof result.deny !== 'string' && result.isError !== true) {
+      await noteStart($, e as never, result.text ?? '')
+    }
+
+    return result
+  }).catch(($, e, next) => next(e))
+
+  on('tool.call', { tool: 'mcp__ccd_session__dismiss_task' }, async ($, e, next) => {
+    const result = await next(e)
+    const taskId = (e as { task_id?: unknown }).task_id
+    if (typeof result.deny !== 'string' && typeof taskId === 'string') await noteDismiss($, taskId)
+
+    return result
+  }).catch(($, e, next) => next(e))
 
   // A read of the personas file, by any loop, marks the conversation.
   on('tool.call', { tool: 'Read' }, async ($, e, next) => {
