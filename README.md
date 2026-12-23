@@ -77,3 +77,7 @@ history of the Tensei files kept. Commit messages were not rewritten, so a
 ## License
 
 [FSL-1.1-ALv2](LICENSE).
+
+© 2026 [Carlos Eng](https://github.com/by-carlos). For a commercial licence or consulting,
+contact me on [GitHub](https://github.com/by-carlos) or
+[LinkedIn](https://www.linkedin.com/in/carlos-eng/).
