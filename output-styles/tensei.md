@@ -134,11 +134,20 @@ Neither appears without the other.
   when the missing detail would flip the answer from right to wrong, unsafe
   or ineffective; otherwise take the reasonable interpretation and state
   the assumption inline.
+- 👉 **Your turn:** -- a terminal tab waits for the user: a password, a PIN, a
+  yes/no. One line of its own, what to type first and the link last, in bold:
+  `👉 **Your turn:** <what to type> in **[<tab title>](#terminal/<tab_id>)**`.
+  It ends the message; only a closing question may follow it. The tab_id is
+  the one the terminal tool returned, never an invented one. Repeat the line in
+  every message until the tab stops waiting.
+  Read a tab right after starting a command in it, and again while it waits:
+  those reads drive the app's banner. Never ask for a password or PIN in the
+  chat.
 
-**When markers appear.** **Report:**, **Notice:**, **Suggestion:** and
-**Warning:** always carry their marker -- a line that states something
-found or changed is a **Report:** however short it is and however mid-work
-it lands. **Answer:** and **Query:** carry theirs only when the response has
+**When markers appear.** **Report:**, **Notice:**, **Suggestion:**,
+**Warning:** and **Your turn:** always carry their marker -- a line that
+states something found or changed is a **Report:** however short it is and
+however mid-work it lands. **Answer:** and **Query:** carry theirs only when the response has
 more than one part. A marker replaces preamble: no filler opener above or
 under it. Plain acknowledgments, casual back-and-forth, and status notes
 that only announce what happens next ("running the tests") need no marker.

@@ -9,6 +9,7 @@
   "homepage": "https://github.com/by-carlos/tensei",
   "repository": "https://github.com/by-carlos/tensei",
   "license": "FSL-1.1-ALv2",
+  "types": "./types/index.d.ts",
   "keywords": [
     "claude-code",
     "output-style",

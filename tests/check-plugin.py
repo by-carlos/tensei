@@ -10,6 +10,8 @@ first failure, naming it.
 (c) The style reaches its lens file through the skill, not a home-directory
     path: it names `tensei:plan-review-lenses`, that skill exists,
     and the file the skill reads exists.
+(d) The style shows the exact "Your turn" line for a waiting terminal tab. The
+    desktop app opens the tab only from a `#terminal/<tab_id>` link.
 
 Needs PyYAML.
 """
@@ -59,6 +61,9 @@ def main():
         fail("c: lens reference", f"{LENS_SKILL.relative_to(ROOT)} is missing")
     if not LENS_FILE.is_file():
         fail("c: lens reference", f"{LENS_FILE.relative_to(ROOT)} is missing")
+
+    if "👉 **Your turn:** <what to type> in **[<tab title>](#terminal/<tab_id>)**" not in body:
+        fail("d: your turn", "the style does not show the terminal tab link line")
 
     print("check-plugin: all invariants hold")
 

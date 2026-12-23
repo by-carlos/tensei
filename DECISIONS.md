@@ -186,7 +186,7 @@ Paths: `skills/keep-alive/`, `hooks/keep-alive.ts`, `hooks/register.ts`, `agents
 
 ## Hooks
 
-Paths: `hooks/`, `scripts/claude-with-token`, `tests/usage-gate.test.ts`, `tests/output-trim.test.ts`, `tests/tool-deferral.test.ts`, `tests/privacy-check.test.ts`
+Paths: `hooks/`, `scripts/claude-with-token`, `tests/usage-gate.test.ts`, `tests/output-trim.test.ts`, `tests/tool-deferral.test.ts`, `tests/privacy-check.test.ts`, `hooks/terminal-banner.tsx`, `types/`, `tests/terminal-banner.test.tsx`
 
 - **The guard, lint and session-end hooks and the token script ship in Tensei,
   and the hooks are always on, with no per-user setting.** — the rules they
@@ -284,6 +284,23 @@ Paths: `hooks/`, `scripts/claude-with-token`, `tests/usage-gate.test.ts`, `tests
   for the name in this repository blocked every later write). Revisit: if
   Bash redirects of persona content turn up, or the conversation-long hold
   proves too costly.
+- **A banner shows while a command Claude runs in a terminal tab waits at a
+  prompt; the link in the style's "Your turn" line opens the tab.** — the
+  desktop app no longer opens the Terminal panel by itself. The module looks at
+  the last line of each tab read Claude makes, and the style tells Claude to
+  read a tab after starting it and while it waits. The tabs are kept in
+  `$.state`, because only that redraws a banner, so the manifest names a types
+  contract (`types/`). It is drawn in the theme's `warning` color, which
+  follows light and dark mode. Rejected: the module reading the tabs itself on
+  a timer, which would clear the banner while Claude is idle (as of 2026-12-24,
+  Claude Code refuses a module's own terminal calls in an SSH session),
+  judging by the command, `sudo`, `su` and the like (as of 2026-12-24, of 27 different commands that stopped at a
+  prompt in one user's sessions, 11 were plain `ssh` password prompts it
+  misses, and it stays up after the answer), opening the panel from the module
+  (on an SSH host the app answered that the session is in no window while it
+  was on screen), and a solid bright yellow box (hard on the eyes). Revisit: if
+  the app opens the panel for a waiting tab again, reports that a tab waits
+  for input, or lets a module read a tab over SSH.
 
 ## Legacy install
 
