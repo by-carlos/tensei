@@ -119,8 +119,20 @@ Paths: `output-styles/`
   (rewrites the model's call). Replaces the self-archive rule of
   by-carlos/tensei#26. Revisit: if the app stops waking a parent, lets a
   module archive, or refuses the move.
-- **The style never asks to archive the current session.** — the answer costs
-  a turn; a one-line mention costs none. Revisit: if archiving becomes free.
+- **Only a finished session offers the app's Archive button, and it ends with
+  one exact line.** — as of 2026-12-23, a replay of 916 desktop sessions found
+  that "no question open and the pull request merged" also matched 91 of 208
+  sessions whose last message still listed something for the user (text
+  matching, approximate), and 3 of the 8 closings that offered the button did
+  too. The button is the app's own, and no message followed any of those 8, so
+  a click appears to cost no turn (not confirmed by a click). The last line,
+  "Nothing is left here; this session can be archived.", is an interface: the
+  app's `list_events` hides a closing call's buttons, so a clean-up task can
+  find finished sessions only by that text. Change it only together with its
+  readers. Rejected: a module that archives on a timer (refused, above), and
+  the app's archive-on-merge setting (ignores what is left for the user).
+  Replaces "The style never asks to archive the current session". Revisit: if
+  a click turns out to cost a turn, or `list_events` shows the buttons.
 - **Keep-alive does not arm on a turn whose work moved out.** — its pings are
   the full-context turns this rule removes. Revisit: never.
 
