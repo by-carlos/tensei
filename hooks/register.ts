@@ -6,6 +6,7 @@ import { noteDismiss, noteStart, watchCards } from './detach-cards'
 import { KEEP_ALIVE_TAKEOVER, armKeepAlive, disarmKeepAlive, skillPingCount } from './keep-alive'
 import { trimBashResult } from './output-trim'
 import { FAIL_CLOSED, PrivacyCheck, bashOutput, isPersonasPath, judgeWrite, noteBashRead, notePersonasRead } from './privacy-check'
+import { drawTerminalBanner, noteRun, noteScreen } from './terminal-banner'
 import { ToolDeferral, keptFamilies, recordCalls, shouldDefer } from './tool-deferral'
 import { UsageGate, judgeLaunch } from './usage-gate'
 
@@ -105,6 +106,36 @@ export const register: Register = on => {
 
     return result
   }).catch(($, e, next) => next(e))
+
+  // A command in a terminal tab that stops at a prompt shows a banner (terminal-banner.tsx).
+  on('tool.call', { tool: 'mcp__terminal__run_in_terminal' }, async ($, e, next) => {
+    const result = await next(e)
+    if (typeof result.deny !== 'string' && result.isError !== true) {
+      await noteRun($, e as never, result.text ?? '')
+    }
+
+    return result
+  })
+
+  on('tool.call', { tool: 'mcp__terminal__read_terminal' }, async ($, e, next) => {
+    const result = await next(e)
+    if (typeof result.deny !== 'string') {
+      await noteScreen($, (e as { tab_id?: unknown }).tab_id, result.isError === true ? null : (result.text ?? ''))
+    }
+
+    return result
+  })
+
+  on('tool.call', { tool: 'mcp__terminal__stop_terminal_tab' }, async ($, e, next) => {
+    const result = await next(e)
+    if (typeof result.deny !== 'string' && result.isError !== true) {
+      await noteScreen($, (e as { tab_id?: unknown }).tab_id, null)
+    }
+
+    return result
+  })
+
+  on('ui.render', { component: 'AbovePrompt' }, drawTerminalBanner)
 
   // A read of the personas file, by any loop, marks the conversation.
   on('tool.call', { tool: 'Read' }, async ($, e, next) => {

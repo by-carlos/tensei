@@ -45,6 +45,7 @@ everything first. See [`docs/upgrading.md`](docs/upgrading.md).
 | `hooks/output-trim.ts` | Cuts Bash output past 200 lines to its first and last lines, with the full output saved in the session's scratch folder. |
 | `hooks/tool-deferral.ts` | Moves tool groups a repository's recent sessions never called behind tool search. |
 | `hooks/privacy-check.ts` | Refuses a file write derived from your personas file outside the session's scratch folder. |
+| `hooks/terminal-banner.tsx` | Shows a pop-up and a banner while a command Claude runs in a terminal tab waits for your password, PIN or yes/no. |
 | `scripts/claude-with-token` | Runs the `claude` CLI with a long-lived token loaded. |
 
 ## Limits worth knowing

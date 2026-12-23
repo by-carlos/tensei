@@ -147,9 +147,9 @@ without the earlier conversation.
 - **Finished work says what was not exercised** -- what was not run, not
   deployed or not verified. When nothing was left out, it says "Nothing left
   unverified"; the line is never dropped.
-- **Labelled parts.** Notices, reports, suggestions and warnings are always
-  labelled; the answer and the question are labelled when a response has
-  several parts. A risk is never buried under an answer:
+- **Labelled parts.** Notices, reports, suggestions, warnings and "your turn"
+  lines are always labelled; the answer and the question are labelled when a
+  response has several parts. A risk is never buried under an answer:
 
   ```
   💬 Answer:  the direct response
@@ -158,6 +158,7 @@ without the earlier conversation.
   💡 Suggestion:  unprompted advice, offered once
   ⚠️ Warning:  a risk, always shown, never cut for brevity
   ❓ Query:  a question whose answer changes what happens next
+  👉 Your turn:  a terminal tab waits for you, with a link that opens it
   ```
 
   An action against live systems or data outside your project folder opens
@@ -348,6 +349,17 @@ and do nothing without it; on Windows they also need Git Bash.
   the marker too; start a new conversation to clear it. With no scratch
   folder, nothing persona-derived is written. Files written through Bash
   commands are not checked.
+- **Terminal banner** (`hooks/terminal-banner.tsx`, in the same hooks module).
+  When a command Claude runs in a terminal tab stops at a prompt, a pop-up
+  appears and an amber banner above the message box names the tab, the command
+  and what it asks. Answer in the tab, never in the chat. To open the tab, use
+  the link in Claude's "👉 **Your turn:**" line. The banner follows what Claude
+  sees when it reads the tab, so it clears at Claude's next read after you
+  answer; if Claude has already stopped, it stays until your next message
+  leads to a read, or until you press **Hide**. It knows passwords,
+  passphrases, PINs, codes, yes/no questions, "press Enter" and "paste ...
+  here"; a prompt worded another way shows no banner. Tabs you open yourself
+  are ignored, and without the desktop app's terminal tools it does nothing.
 - **Back to `main`** (`session-end-return-to-main`). When a session ends on a
   branch whose pull request is merged, or whose remote branch is gone and has no
   pull request, and nothing tracked is uncommitted, the repository is switched

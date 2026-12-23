@@ -11,6 +11,19 @@ daikenja release that carried them, and have no tags in this repository.
 
 ## [Unreleased]
 
+### Added
+
+- **A terminal tab that waits for you now says so.** Whenever a tab needs a
+  password, a PIN or a yes/no, Claude's message ends with a line of its own,
+  "👉 **Your turn:**", with what to type and a bold link that opens the tab. The
+  line is repeated until the tab stops waiting, and Claude never asks for a
+  password or PIN in the chat.
+- **A banner while a terminal tab waits for you.** When a command Claude runs
+  in a terminal tab stops at a prompt (a password, a PIN, a yes/no, "press
+  Enter"), a pop-up and an amber banner above the message box name the tab, the
+  command and what it asks. It clears when Claude next reads the tab after you
+  answer, or when you press Hide.
+
 ### Changed
 
 - **A finished session now offers the desktop app's Archive button.** It
