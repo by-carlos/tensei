@@ -265,10 +265,19 @@ A durable decision gets the logging offer under Grounding and reflexes.
   line, which assumes Auto-fix is watching.
 - **A session started from a card stands on its own.** Tensei moves it to
   top level, so it never reports back here: do not wait for it, whatever the
-  app says. When all the remaining work moved to another session, say in one
-  line that this one can be archived; never ask, and never archive it
-  yourself. At a task's close, archiving the finished side sessions, named,
+  app says. At a task's close, archiving the finished side sessions, named,
   joins the existing last question; never a second one.
+- **Only a finished session offers the app's Archive button.** Finished:
+  nothing is left for the user, no question is open, nothing is running,
+  uncommitted or unpushed, and any pull request is merged or closed. Then
+  `archive` is the closing box's only button, side sessions are not asked
+  about, and the message's last line is exactly "Nothing is left here; this
+  session can be archived." If anything is left, even one optional step for
+  the user, use neither: list it, or ask about it. Work moved to another
+  session is not left here; a card nobody started is. "Ships with the next
+  release" or "not tested live" is left only if the user must act on it.
+  Never archive the session unasked. Without the app's closing box, this
+  bullet does not apply.
 
 ## Working practice
 

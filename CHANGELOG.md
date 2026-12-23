@@ -9,6 +9,16 @@ Tensei moved to this repository. They are kept here as history, mapped to the
 daikenja release that carried them, and have no tags in this repository.
 `#N` in those entries means `by-carlos/daikenja#N`.
 
+## [Unreleased]
+
+### Changed
+
+- **A finished session now offers the desktop app's Archive button.** It
+  appears only when nothing is left for you, and the message ends with
+  "Nothing is left here; this session can be archived." If anything is left,
+  Claude lists it and shows no button. Before, Claude only mentioned that a
+  session could be archived, and only when its work had moved elsewhere.
+
 ## [0.12.1] - 2026-12-20
 
 ### Changed

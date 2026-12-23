@@ -227,11 +227,15 @@ pull request the work belongs to, or a decision log you already keep.
   Tensei's hooks module watches for the card's session and moves it to top
   level shortly after it starts, with no model turn, so it stops waking
   the session that proposed it. Sessions Claude starts directly stay
-  nested. When all the remaining work has moved, Claude says the old session
-  can be archived, and leaves that to you. If the app refuses the move, a
-  notice tells you to detach it by hand. At a task's close, archiving the
-  side sessions that have finished is offered inside the last question it
-  already asks.
+  nested. If the app refuses the move, a notice tells you to detach it by
+  hand. At a task's close, archiving the side sessions that have finished is
+  offered inside the last question it already asks.
+- **The Archive button means finished.** In the desktop app, Claude offers
+  the app's Archive button only when nothing is left for you, no question is
+  open, nothing is running or uncommitted, and any pull request is merged or
+  closed. The message then ends with "Nothing is left here; this session can
+  be archived." If anything is left for you, it is listed and there is no
+  button. Claude never archives a session unasked.
 - **A model or effort switch is checked first.** When you ask it to switch
   this session, it reads what the session is already on and changes only
   what differs, so you never get an approval prompt for a change that does
