@@ -31,6 +31,11 @@ daikenja release that carried them, and have no tags in this repository.
   "Nothing is left here; this session can be archived." If anything is left,
   Claude lists it and shows no button. Before, Claude only mentioned that a
   session could be archived, and only when its work had moved elsewhere.
+- **The simplicity review now catches untested assumptions about outside
+  tools.** Before a design is recommended, that review also flags a decision
+  that relies on unverified behaviour of a tool or service, when nothing in the
+  plan tries the real thing or says who verifies it instead. The text comes
+  from `by-carlos/plan-staged-rollout`; the copy here was refreshed.
 
 ## [0.12.1] - 2026-12-20
 
