@@ -4,14 +4,14 @@
       "path": "references/plan-review-lenses.md",
       "upstream_repo": "by-carlos/plan-staged-rollout",
       "upstream_path": "skills/staged-rollout/references/plan-review.md",
-      "commit": "5e3386b91cd6cb4621e24b24a82bcc82e62e9257",
-      "blob": "570a57ecfba505a8f1ba6c745027d9dc2e45798b"
+      "commit": "4fccac63eec8ad6c87fa79a231ec5440c4e6b7c7",
+      "blob": "6591c1e623365c0e73c0d4c905c610b56a1e6b3a"
     },
     {
       "path": "references/designs.md",
       "upstream_repo": "by-carlos/plan-staged-rollout",
       "upstream_path": "skills/staged-rollout/references/designs.md",
-      "commit": "5e3386b91cd6cb4621e24b24a82bcc82e62e9257",
+      "commit": "4fccac63eec8ad6c87fa79a231ec5440c4e6b7c7",
       "blob": "dc4dc3c6ec5bafeda09810b98962ce15530e166b"
     }
   ]
