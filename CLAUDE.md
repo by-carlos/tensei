@@ -93,7 +93,8 @@ before the split means `by-carlos/daikenja#N`.
   `.github/workflows/release-prepare.yml` (`workflow_dispatch`, an optional
   `bump` input) does steps 1-3 and opens a PR against `main`;
   `.github/workflows/release-publish.yml` (on a push to `main` that changes
-  `.claude-plugin/plugin.json`, gated on the plugin version having changed) does steps 4-5 once that PR merges. Both need
+  `.claude-plugin/plugin.json`, gated on the plugin version having changed)
+  does steps 4-5 once that PR merges. Both need
   a `RELEASE_TOKEN` repository secret -- the default `GITHUB_TOKEN` cannot
   update `release` under the `release updates` ruleset, and a pull request it
   opens can never trigger `ci.yml`'s required checks. `RELEASE_TOKEN` needs
