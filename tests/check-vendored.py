@@ -8,7 +8,7 @@ the local copy is never edited here.
 
 Three modes:
 
-- default (every push and pull request, offline): the local file's git blob
+- default (every pull request and push to main, offline): the local file's git blob
   hash must equal the pinned `blob`. A hand edit or a partial re-copy fails
   the build.
 - `--upstream` (the daily drift workflow): the pinned `blob` must be the file
