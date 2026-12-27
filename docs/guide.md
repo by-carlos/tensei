@@ -255,11 +255,13 @@ pull request the work belongs to, or a decision log you already keep.
   it keeps looking for what actually broke.
 - **A long idle wait does not cost a rewrite.** When a turn ends waiting on
   your answer with work blocked on it and a large conversation (about 100K
-  tokens or more), it keeps the prompt cache warm every 55 minutes, only for
-  as long as that is cheaper than letting it lapse, and asks its question in
+  tokens or more), it keeps the prompt cache warm every 55 minutes, for up to
+  about eight hours, on any model, and asks its question in
   plain text rather than with buttons. Where your Claude Code loads plugin
   hooks modules, this runs as a small background request and adds nothing to
-  the conversation; elsewhere it is a ping turn in the session. It does this only where the
+  the conversation; elsewhere it is a ping turn in the session. In the desktop
+  app it also starts by itself when Claude marks the closing box as blocked on
+  your answer. It does this only where the
   session has a one-hour cache (usually a subscription within plan limits).
   It does not arm on a turn that ends with a button question, since the open
   dialog blocks the pings. Pings draw on your plan limits. Your next message
@@ -306,7 +308,9 @@ and do nothing without it; on Windows they also need Git Bash.
   it needs no `jq`. When the keep-alive above arms, the module takes over its
   pings: it refuses the first scheduled ping, which is expected, and instead
   sends one short background request every 55 minutes until your next
-  message. It stops when that stops being cheaper than one rewrite, when the
+  message. It also arms by itself, with no skill, when Claude marks the desktop
+  app's closing box as blocked on you and the conversation holds 100K tokens
+  or more. It stops after 9 requests (about eight hours), when the
   cache has gone cold, or in a session nobody is watching.
 - **Usage-limit gate** (`hooks/usage-gate.ts`, in the same hooks module).
   Before a costly launch, it reads your account's five-hour usage window.
