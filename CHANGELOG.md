@@ -9,6 +9,23 @@ Tensei moved to this repository. They are kept here as history, mapped to the
 daikenja release that carried them, and have no tags in this repository.
 `#N` in those entries means `by-carlos/daikenja#N`.
 
+## [Unreleased]
+
+### Added
+
+- **In the desktop app, the idle keep-alive now arms by itself.** When Claude
+  marks the closing box as blocked on your answer and the conversation holds
+  100K tokens or more, the background pings start at the end of the turn. Before,
+  they started only if Claude remembered to run the keep-alive skill.
+
+### Changed
+
+- **The keep-alive stops after 9 pings, about eight hours, on every model.**
+  The limit used to depend on a price list by model name, which counted Opus
+  5.6 and Sonnet 5.6 at twice their real cache price. On models that allowed
+  longer waits (Opus 5.5, Sonnet 5.5 and Fable), a longer wait now stops at
+  eight hours too.
+
 ## [0.13.0] - 2026-12-25
 
 ### Added

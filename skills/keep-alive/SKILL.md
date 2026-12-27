@@ -19,7 +19,9 @@ first ping's `ScheduleWakeup` call, and the refusal says nothing was
 scheduled. That is expected: the module then keeps the cache warm in the
 background, with one cheap request every 55 minutes, until the next message.
 Write the pending question and end the turn, as section 3 says. Where the
-module does not load, the pings below run as written.
+module does not load, the pings below run as written. In the Claude desktop
+app the module also arms itself, without this skill, when a turn's closing box
+is marked `blocked` and the context is above 100K tokens.
 
 **When to use it.** A genuine idle gap: stepping away for a while, or waiting
 on a long external build or deploy. **Never invoke it to "play it safe" during
@@ -39,7 +41,7 @@ merge confirmation included) is not armed either: the open dialog blocks the
 pings, so they would do nothing. Never arm while work is actively running. The
 auto-armed path differs from an explicit `/tensei:keep-alive` in two ways:
 
-- it asks no question: `expected_hours` defaults to the break-even ceiling;
+- it asks no question: `expected_hours` defaults to the ceiling, 9 pings;
 - it applies the ~100K floor (an explicit invocation does not).
 
 This skill writes nothing that outlives the session. The start line and the
@@ -72,22 +74,17 @@ The one input is how long the gap is expected to run, `expected_hours`. If the
 user gave it, use that; on the auto-armed path, use the ceiling; otherwise ask
 before arming.
 
-**Clamp it to the break-even ceiling.** A one-hour cache write costs 2x base
-input. A cache read costs `r` times base input and refreshes the lifetime.
-Each ping reads the context **twice** (the tool call, then the reply), so
-pinging beats one rewrite for at most `(2 - r) / (2r)` pings:
-
-| Cache read `r` | Models (December 2026) | Pings | Hours at 55 min |
-|---|---|---|---|
-| 0.1x | Haiku 5.5, Opus 5, Sonnet 5, Haiku 4.5 | 9 | ~8 |
-| 0.05x | Opus 5.5, Sonnet 5.5 | 19 | ~17 |
-| 0.025x | Fable 5.2, Fable 5.1 | 39 | ~36 |
-
-For a model not listed, check
+**The ceiling is 9 pings, about 8 hours, on every model.** A one-hour cache
+write costs 2x base input. A cache read costs `r` times base input and
+refreshes the lifetime. Each ping reads the context **twice** (the tool call,
+then the reply), so pinging beats one rewrite for at most `(2 - r) / (2r)`
+pings: 9 at `r` = 0.1, the highest cache-read price on
 [the pricing page](https://platform.claude.com/docs/en/about-claude/pricing)
-or use 9. Context size cancels out of the ratio: it sets how much a lapse
-costs, not how long pinging stays worth it. If `expected_hours` is longer than
-the ceiling, say so in one line, run to the ceiling and let the cache lapse.
+in December 2026. Models that read for less could run longer, but few idle
+waits do, and a price list per model goes stale. Context size cancels out of
+the ratio: it sets how much a lapse costs, not how long pinging stays worth it.
+If `expected_hours` is longer than 8, say so in one line, run 9 pings and let
+the cache lapse.
 
 ## 3. Arm the watch
 

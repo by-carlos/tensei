@@ -164,21 +164,34 @@ Paths: `skills/keep-alive/`, `hooks/keep-alive.ts`, `hooks/register.ts`, `agents
   the whole context. Revisit: if Claude Code exposes the cache lifetime to the
   model directly, or the transcript stops recording it. Source:
   by-carlos/tensei#18
-- **The ping ceiling counts two cache reads per ping, `(2 - r) / (2r)`.** —
-  the tool call and the reply each read the context. Revisit: if scheduling a
-  wakeup stops needing a second request. Source: by-carlos/tensei#18
+- **The ping ceiling is 9, on every model, with no price list.** — it is
+  `(2 - r) / (2r)` at `r` = 0.1, the highest cache-read price as a share of
+  input (2026-12-27); a skill ping reads the context twice, the tool call and
+  the reply. A list by model name went stale at the next release: Opus 5.6 and
+  Sonnet 5.6 were priced at twice their real rate. In a replay of one user's
+  desktop sessions from about two weeks, 48 of the 52 idle gaps over an hour
+  that ended in a return fell within 9 pings. Rejected: a list per model
+  (longer waits on cheap models, but upkeep at every release), and matching
+  "5.5 or later" (guesses future prices). Revisit: if a model reads its cache
+  at more than 0.1x.
 - **Where Tensei's hooks module loads, it does the keep-alive's pinging, and
-  the skill still decides when to arm.** — the module forks the conversation
-  in the background, one request that reads the cache once and writes nothing
-  (measured 2026-12-18: 190,124 tokens read, 0 written), so its ceiling is
-  `round(2 / r) - 1` forks, capped by the skill's ping count. It takes over
-  by refusing the skill's first `ScheduleWakeup` call, so the skill's pings
-  remain the fallback where modules do not load. A fork names no effort: on
-  a model where effort is one setting of the whole request, another level
-  rewrites the conversation. Rejected: running both (about twice the reads),
-  and the module arming on every large idle turn by itself (it cannot tell a
-  turn waiting on the user from one that closed the task). Revisit: if the
-  skill's `ScheduleWakeup` path is no longer needed anywhere.
+  it arms on the skill's first ping or on a closing box marked `blocked`.** —
+  the module forks the conversation in the background, one request that reads
+  the cache once and writes nothing (measured 2026-12-18: 190,124 tokens read,
+  0 written). It takes over by refusing the skill's first `ScheduleWakeup`
+  call, so the skill's pings remain the fallback where modules do not load. A
+  fork names no effort: on a model where effort is one setting of the whole
+  request, another level rewrites the conversation. The `blocked` field of the
+  desktop app's `wrap_up` call tells a turn waiting on the user from one that
+  closed the task, so there the module needs no help from the model's memory of
+  the rule, which alone armed about 7% of large sessions (14 of 213,
+  2026-12-27). In the same replay, at list prices and 9 pings, arming on
+  `blocked` saved about $3.50 (only 15 idle gaps, 6 returned to). Rejected:
+  running both pingers (about twice the reads), arming whenever the closing box
+  asks anything (lost about $2.40: most of those sessions are never resumed),
+  and arming on every large idle turn (lost about $69). Revisit: if the
+  `blocked` field changes or goes away, or the skill's `ScheduleWakeup` path is
+  no longer needed anywhere.
 - **The keep-alive fires every 55 minutes, not 50.** — a ping takes seconds,
   so five minutes under the one-hour lifetime is enough margin, and the
   longer interval covers about 10% more time per ping. A machine that sleeps

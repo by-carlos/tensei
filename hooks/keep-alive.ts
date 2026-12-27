@@ -2,20 +2,20 @@
 // prompt cache warm while the session sits idle, so the next prompt reads the
 // context from the cache instead of writing all of it again.
 //
-// The keep-alive skill still decides when to arm: the output style invokes it,
-// it checks the cache and calls ScheduleWakeup for its first ping. This module
-// refuses that call and takes over. At the turn's end it forks the
-// conversation every 55 minutes with a one-word, tool-less question, which
-// reads the cached prefix and renews its lifetime. The next turn disarms it.
-// Where the module does not load, the skill's own pings run as before.
+// Two things arm it. The app's closing box, when Claude marks the turn as
+// blocked on the user: the module then arms itself, on a large conversation.
+// And the keep-alive skill, which checks the cache and calls ScheduleWakeup for
+// its first ping: the module refuses that call and takes over. At the turn's
+// end it forks the conversation every 55 minutes with a one-word, tool-less
+// question, which reads the cached prefix and renews its lifetime. The next
+// turn disarms it. Where the module does not load, the skill's own pings run.
 //
 // A fork names no effort: on a model that takes effort as one setting of the
 // whole request, a level other than the session's writes the whole
 // conversation again, which is what the keep-alive exists to avoid.
 //
-// It stops at the break-even point: after as many forks as cost one rewrite of
-// the conversation (`forkCeiling`), or the skill's own ping count if lower; on
-// a cache that is already cold; or on a fork that got no answer. It never runs
+// It stops after MAX_PINGS forks, or the skill's own ping count if lower; on a
+// cache that is already cold; or on a fork that got no answer. It never runs
 // where nobody is watching, and fails open.
 //
 // Measured 2026-12-18: idle 2h12m, each timer fork read 190,124 cached tokens
@@ -34,33 +34,28 @@ export const KEEP_ALIVE_TAKEOVER =
   "Nothing was scheduled: Tensei's keep-alive module took over and keeps the cache warm in the " +
   'background until the next message. Write the pending question as the final text and end the turn.'
 
-/** What a one-hour cache write costs, as a multiple of the base input price. */
-const ONE_HOUR_WRITE = 2
-
 /**
- * A model's cache-read price as a multiple of its base input price, from the
- * Claude pricing page as fetched 2026-12-18. Every model not named reads at
- * 0.1x; the write multipliers are the same on every model.
+ * The most pings in one idle wait, about eight hours, on every model. It is the
+ * skill's break-even at the highest cache-read price, 0.1x the input price
+ * ((2 - 0.1) / (2 * 0.1), its pings reading the context twice); a fork reads it
+ * once, so forks stay well inside. No price per model is kept here: a list
+ * went stale with every release.
  */
-export function readMultiplier(model: string | undefined): number {
-  const id = (model ?? '').toLowerCase()
-  if (/fable-5-[12]/.test(id)) return 0.025
-  if (/(opus|sonnet)-5-5/.test(id)) return 0.05
+export const MAX_PINGS = 9
 
-  return 0.1
+/** The context size, in tokens, from which the module arms itself. */
+export const SELF_ARM_TOKENS = 100_000
+
+/** The pings to run: the skill's count when it gives a usable one, never more than MAX_PINGS. */
+export function pingLimit(pings?: number): number {
+  if (pings === undefined || !Number.isFinite(pings) || pings < 1) return MAX_PINGS
+
+  return Math.min(MAX_PINGS, Math.floor(pings))
 }
 
-/**
- * How many forks cost less than one rewrite of the conversation: a fork is one
- * request and reads the context once at the read price, a rewrite writes it at
- * the one-hour price, so the keep-alive stops one fork short of the ratio. A
- * positive `limit` (the skill's ping count) caps it.
- */
-export function forkCeiling(model: string | undefined, limit?: number): number {
-  const ceiling = Math.round(ONE_HOUR_WRITE / readMultiplier(model)) - 1
-  if (limit !== undefined && Number.isFinite(limit) && limit > 0) return Math.min(ceiling, Math.floor(limit))
-
-  return ceiling
+/** Whether the app's closing box says the work stops until the user answers. */
+export function isBlockedOnUser(input: { blocked?: unknown }): boolean {
+  return input.blocked === true
 }
 
 /**
@@ -85,7 +80,8 @@ export function disarmKeepAlive(): void {
   armed = null
 }
 
-async function tick($: EngineInterface): Promise<void> {
+/** One ping, or the end of the watch. */
+export async function tick($: EngineInterface): Promise<void> {
   try {
     if (armed === null) return
     // A cache that went cold (the machine slept, say) would be written again
@@ -102,16 +98,20 @@ async function tick($: EngineInterface): Promise<void> {
 
 /**
  * Arms the timer at a main-loop turn's end, when someone is watching and the
- * cache lives for an hour. `pings` is the skill's ping count.
+ * cache lives for an hour. `pings` is the skill's ping count; `minTokens` the
+ * context size below which it does not arm.
  */
-export async function armKeepAlive($: EngineInterface, pings: number): Promise<void> {
+export async function armKeepAlive(
+  $: EngineInterface,
+  { pings, minTokens = 0 }: { pings?: number; minTokens?: number } = {},
+): Promise<void> {
   try {
     disarmKeepAlive()
     if ((await $.process.hookEnv()).CLAUDE_CODE_SESSION_ATTENDED !== '1') return
-    if ((await $.session.usage()).promptCache?.ttl !== '1h') return
-    const ceiling = forkCeiling(await $.session.model(), pings)
+    const usage = await $.session.usage()
+    if (usage.promptCache?.ttl !== '1h' || (usage.context.tokens ?? 0) < minTokens) return
     const timer = $.clock.every(KEEP_ALIVE_INTERVAL_MS, () => void tick($))
-    armed = { cancel: () => timer.cancel(), forks: 0, ceiling }
+    armed = { cancel: () => timer.cancel(), forks: 0, ceiling: pingLimit(pings) }
   } catch {
     disarmKeepAlive()
   }
