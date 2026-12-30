@@ -133,8 +133,6 @@ Paths: `output-styles/`
   the app's archive-on-merge setting (ignores what is left for the user).
   Replaces "The style never asks to archive the current session". Revisit: if
   a click turns out to cost a turn, or `list_events` shows the buttons.
-- **Keep-alive does not arm on a turn whose work moved out.** — its pings are
-  the full-context turns this rule removes. Revisit: never.
 
 ## Runs
 
@@ -152,12 +150,14 @@ Paths: `output-styles/`
 ## Idle cache and API questions
 
 Paths: `skills/keep-alive/`, `hooks/keep-alive.ts`, `hooks/register.ts`, `agents/`,
-`output-styles/`, `tests/test-cache-status.py`, `tests/keep-alive.test.ts`
+`output-styles/`, `tests/test-cache-status.py`, `tests/keep-alive.test.ts`, `tests/keep-alive-button.test.ts`
 
 - **The keep-alive skill and the Claude API reference agent live in Tensei and
   are always on, with no per-user setting.** — they are part of the way of
   working, and rules kept in one person's instructions do not travel with the
-  plugin. Revisit: if users need to turn either one off. Source:
+  plugin. The keep-alive's footer button turns its pings off or up for one
+  session; nothing is stored beyond it. Revisit: if users need a lasting
+  setting. Source:
   by-carlos/tensei#18
 - **Keep-alive arms only when the session transcript shows a one-hour cache,
   with no override.** — on a five-minute cache every 50-minute ping rewrites
@@ -175,23 +175,26 @@ Paths: `skills/keep-alive/`, `hooks/keep-alive.ts`, `hooks/register.ts`, `agents
   "5.5 or later" (guesses future prices). Revisit: if a model reads its cache
   at more than 0.1x.
 - **Where Tensei's hooks module loads, it does the keep-alive's pinging, and
-  it arms on the skill's first ping or on a closing box marked `blocked`.** —
-  the module forks the conversation in the background, one request that reads
+  it arms at the end of every answered turn above 100K tokens, for 2 pings.**
+  — the module forks the conversation in the background, one request that reads
   the cache once and writes nothing (measured 2026-12-18: 190,124 tokens read,
   0 written). It takes over by refusing the skill's first `ScheduleWakeup`
   call, so the skill's pings remain the fallback where modules do not load. A
   fork names no effort: on a model where effort is one setting of the whole
-  request, another level rewrites the conversation. The `blocked` field of the
-  desktop app's `wrap_up` call tells a turn waiting on the user from one that
-  closed the task, so there the module needs no help from the model's memory of
-  the rule, which alone armed about 7% of large sessions (14 of 213,
-  2026-12-27). In the same replay, at list prices and 9 pings, arming on
-  `blocked` saved about $3.50 (only 15 idle gaps, 6 returned to). Rejected:
-  running both pingers (about twice the reads), arming whenever the closing box
-  asks anything (lost about $2.40: most of those sessions are never resumed),
-  and arming on every large idle turn (lost about $69). Revisit: if the
-  `blocked` field changes or goes away, or the skill's `ScheduleWakeup` path is
-  no longer needed anywhere.
+  request, another level rewrites the conversation. No rule asks the model to
+  arm it: that rule armed about 7% of large sessions (14 of 213, 2026-12-27),
+  and a `blocked` closing box was missed too often. In a replay of five weeks
+  of one user's sessions at list prices (2026-12-30), 2 pings on every large
+  turn saved about $28 of $2,800 and lost about $6 if no abandoned session ever
+  closes; the sum depends on how long abandoned sessions stay running, which is
+  read from an undocumented transcript record. Below 100K almost no session
+  came back late (0.2%). Rejected: 9 pings on every large turn (about $41, but
+  a $119 loss if sessions never close, which is why it was rejected on
+  2026-12-27), 3 pings ($31, or a $21 loss), arming only on `blocked` (under
+  $10), and a count per model (7 to 16 late returns each, too few to tell
+  apart). The pings also stop Claude Code's `idleCompaction` from acting on a
+  large idle session while they run. Revisit: after another month of sessions,
+  or if the replay's figures turn negative.
 - **The keep-alive fires every 55 minutes, not 50.** — a ping takes seconds,
   so five minutes under the one-hour lifetime is enough margin, and the
   longer interval covers about 10% more time per ping. A machine that sleeps

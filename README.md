@@ -33,14 +33,14 @@ everything first. See [`docs/upgrading.md`](docs/upgrading.md).
 | `skills/design-record/` | Says where a design's rejected options are recorded, and reads the design-note convention. |
 | `references/designs.md` | The convention for dated design notes, a byte-identical copy from `by-carlos/plan-staged-rollout`. |
 | `skills/uninstall-legacy/` | `/tensei:uninstall-legacy`: removes the old copy-based install. |
-| `skills/keep-alive/` | `/tensei:keep-alive`: pings an idle session so its one-hour prompt cache does not lapse. |
+| `skills/keep-alive/` | `/tensei:keep-alive`: keeps an idle session's one-hour prompt cache from lapsing for a long wait. |
 | `agents/claude-api-reference.md` | A helper that answers Claude API and model questions without loading the large reference into your conversation. |
 | `hooks/guard-cd` | Refuses a `cd` that would make Claude Code ask for approval, so the command is re-run without it. |
 | `hooks/guard-dialog-codes` | Refuses a question dialog that names things by code instead of in words. |
 | `hooks/check-lint-on-edit` | Lints each edited Python, shell, Dockerfile or YAML file with the linters you have installed. |
 | `hooks/session-end-return-to-main` | When a session ends on a finished, clean branch, switches the repository back to `main`. |
 | `hooks/session-start-ssh-no-auto-fix` | On an SSH host, tells the session that Auto-fix does not exist there and to watch CI with a background command instead. |
-| `hooks/register.ts`, `hooks/keep-alive.ts` | Where Claude Code loads hooks modules: does the keep-alive's pinging in the background, with no extra turn. |
+| `hooks/register.ts`, `hooks/keep-alive.ts` | Where Claude Code loads hooks modules: keeps large idle sessions warm in the background, with no extra turn, and draws the footer button for it. |
 | `hooks/usage-gate.ts` | Refuses a costly subagent or workflow launch when the five-hour usage window is at 90% or more, so you choose to wait, run anyway or run cheaper. |
 | `hooks/output-trim.ts` | Cuts Bash output past 200 lines to its first and last lines, with the full output saved in the session's scratch folder. |
 | `hooks/tool-deferral.ts` | Moves tool groups a repository's recent sessions never called behind tool search. |
