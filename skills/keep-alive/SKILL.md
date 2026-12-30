@@ -1,6 +1,6 @@
 ---
 name: keep-alive
-description: 'Keeps a session''s prompt cache warm through a genuine idle gap with periodic no-op pings, instead of paying a full-context rewrite when the cache lapses. Only where the session has a one-hour cache. Use when the user says "/keep-alive", "I''m stepping away for a while", or is waiting on a long external build or deploy. Also armed automatically, without being asked, when a turn ends waiting on the user with work blocked on their answer and the context is above ~100K tokens.'
+description: 'Keeps a session''s prompt cache warm through a genuine idle gap with periodic no-op pings, instead of paying a full-context rewrite when the cache lapses. Only where the session has a one-hour cache. Use when the user says "/keep-alive", "I''m stepping away for a while", or is waiting on a long external build or deploy. The hooks module keeps a large session warm for about three hours without this skill; use it for a longer wait.'
 ---
 
 # Keep Alive
@@ -19,9 +19,13 @@ first ping's `ScheduleWakeup` call, and the refusal says nothing was
 scheduled. That is expected: the module then keeps the cache warm in the
 background, with one cheap request every 55 minutes, until the next message.
 Write the pending question and end the turn, as section 3 says. Where the
-module does not load, the pings below run as written. In the Claude desktop
-app the module also arms itself, without this skill, when a turn's closing box
-is marked `blocked` and the context is above 100K tokens.
+module does not load, the pings below run as written.
+
+The module also arms itself, without this skill, at the end of every answered
+turn above 100K tokens: 2 pings, about three hours. Its button in the prompt
+footer cycles that, 9 pings (about nine hours) and off, and shows the pings
+sent while the timer runs. So this skill is for a gap longer than that, a
+smaller conversation, or a session where the module does not load.
 
 **When to use it.** A genuine idle gap: stepping away for a while, or waiting
 on a long external build or deploy. **Never invoke it to "play it safe" during
@@ -30,19 +34,6 @@ was never going to happen is pure waste. Claude Code can also compact a large
 idle conversation shortly before the cache expires (the `idleCompaction`
 setting); pings stop that from happening, so use this when the full context is
 worth keeping.
-
-**Armed automatically.** Tensei's output style invokes this skill without
-being asked when a turn ends waiting on the user **and** the session has
-unfinished work blocked on that answer **and** the context is above roughly
-100K tokens. A turn that closes the task is not waiting, even when it ends
-with an offer: a final report, next steps handed to another session, an
-optional "say X to continue". A turn that ends with a dialog question (a
-merge confirmation included) is not armed either: the open dialog blocks the
-pings, so they would do nothing. Never arm while work is actively running. The
-auto-armed path differs from an explicit `/tensei:keep-alive` in two ways:
-
-- it asks no question: `expected_hours` defaults to the ceiling, 9 pings;
-- it applies the ~100K floor (an explicit invocation does not).
 
 This skill writes nothing that outlives the session. The start line and the
 stop report follow Tensei's output style; a ping's reply is the bare word
@@ -65,14 +56,12 @@ key, usage credits or a cloud provider usually get five minutes. On `5m` or
 `unknown`, or when the script cannot run, do not arm, and say why in one line.
 There is no override.
 
-`context_tokens` is the figure the 100K floor is judged on. An explicit
-invocation does not gate on size: mention the figure once at start.
+The skill does not gate on size: mention `context_tokens` once at start.
 
 ## 2. How long: expected hours
 
 The one input is how long the gap is expected to run, `expected_hours`. If the
-user gave it, use that; on the auto-armed path, use the ceiling; otherwise ask
-before arming.
+user gave it, use that; otherwise ask before arming.
 
 **The ceiling is 9 pings, about 8 hours, on every model.** A one-hour cache
 write costs 2x base input. A cache read costs `r` times base input and
@@ -126,8 +115,7 @@ itself.
 |---|---|
 | `ttl` is `5m` or `unknown`, or the script cannot run | Don't arm. Say why in one line. |
 | `ScheduleWakeup` is not available | Say so and stop. |
-| `expected_hours` wasn't given | Ask once before arming, unless auto-armed, where it defaults to the ceiling. |
-| Auto-armed with context under ~100K, or with no pending question to state | Don't arm. |
+| `expected_hours` wasn't given | Ask once before arming. |
 | The turn ends with a dialog question, a merge confirmation included | Don't arm: an open dialog blocks the pings. |
 | A ping finds `ttl` no longer `1h` (usage credits started), or more written than read (the cache had lapsed) | `stop: true`, and say so in one line. |
 | A ping fails (a usage limit, say) | It cannot reschedule, so the watch ends and the cache lapses. Nothing to retry. |

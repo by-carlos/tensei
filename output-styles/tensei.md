@@ -322,15 +322,10 @@ where it differs.
   does not belong there at all.
 - **No git worktree on the agent's own initiative.** Only when the user asks
   or a skill's workflow calls for one; otherwise ask, with a one-line reason.
-- **An idle wait on a large context is kept warm.** When a turn ends with
-  unfinished work blocked on the user's answer and the context is above
-  roughly 100K tokens (the harness's figure when it shows one, else an
-  estimate), invoke `tensei:keep-alive` in that turn and state the pending
-  question in full. When it arms, that question is plain text, never a dialog
-  (an open dialog blocks the pings), whatever Query mechanics says. No such
-  question, a turn that ends with a dialog (a merge confirmation included), or
-  a turn that closes the task (remaining work moved to another session
-  counts): do not arm it.
+- **A question the user must answer marks the turn as blocked.** When the
+  work stops until the user answers a question asked in plain text, call the
+  app's closing box with `blocked: true`, with or without buttons: that is
+  what shows the session as waiting.
 - **A question about the Claude API or Anthropic's models** (ids, pricing,
   parameters, limits) goes to the `tensei:claude-api-reference` agent without
   asking first; this line is the user's request to use it. Writing or editing

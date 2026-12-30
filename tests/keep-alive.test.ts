@@ -1,12 +1,15 @@
 import { describe, expect, test } from 'claude-code/testing'
 
 import {
+  DEFAULT_PINGS,
   MAX_PINGS,
   SELF_ARM_TOKENS,
   armKeepAlive,
   disarmKeepAlive,
-  isBlockedOnUser,
+  keepAliveLabel,
+  nextMode,
   pingLimit,
+  pingsFor,
   skillPingCount,
   tick,
 } from '../hooks/keep-alive'
@@ -38,12 +41,17 @@ describe("reading the skill's first ping", () => {
   })
 })
 
-describe("reading the app's closing box", () => {
-  test('only a box marked blocked waits on the user', () => {
-    expect(isBlockedOnUser({ blocked: true })).toBe(true)
-    expect(isBlockedOnUser({ blocked: false })).toBe(false)
-    expect(isBlockedOnUser({})).toBe(false)
-    expect(isBlockedOnUser({ blocked: 'true' })).toBe(false)
+describe("the footer button's settings", () => {
+  test('cycles two pings, nine, none', () => {
+    expect([nextMode('normal'), nextMode('long'), nextMode('off')]).toEqual(['long', 'off', 'normal'])
+    expect([pingsFor('normal'), pingsFor('long'), pingsFor('off')]).toEqual([DEFAULT_PINGS, MAX_PINGS, null])
+  })
+
+  test('shows the count while a timer runs, else the setting', () => {
+    expect(keepAliveLabel({ mode: 'normal', timer: { sent: 1, of: 2 } })).toBe('Warm 1/2')
+    expect(keepAliveLabel({ mode: 'normal', timer: null })).toBe('Warm: 3h')
+    expect(keepAliveLabel({ mode: 'long', timer: null })).toBe('Warm: 9h')
+    expect(keepAliveLabel({ mode: 'off', timer: null })).toBe('Warm: off')
   })
 })
 
@@ -149,37 +157,28 @@ function wiring() {
   }
 }
 
-const WRAP_UP = 'mcp__ccd_turn__wrap_up'
-
 describe("the module arming itself at a turn's end", () => {
-  test('a turn blocked on the user arms it, and the next turn disarms it', async () => {
+  test('any answered turn on a large conversation arms it, and the next turn disarms it', async () => {
     const app = fakeEngine()
     const fire = wiring()
     await fire(app.$, 'turn.start', {})
-    await fire(app.$, 'tool.call', { tool: WRAP_UP, blocked: true })
     expect(app.isArmed()).toBe(false)
     await fire(app.$, 'turn.complete', { reason: 'answer' })
     expect(app.isArmed()).toBe(true)
-    await fire(app.$, 'turn.start', {})
+    for (let i = 0; i <= DEFAULT_PINGS; i += 1) await tick(app.$)
+    expect(app.forks()).toBe(DEFAULT_PINGS)
     expect(app.isArmed()).toBe(false)
     await fire(app.$, 'turn.complete', { reason: 'answer' })
+    await fire(app.$, 'turn.start', {})
     expect(app.isArmed()).toBe(false)
   })
 
-  test('nothing else does', async () => {
-    const cases: [Record<string, unknown>, unknown, string][] = [
-      [{ ask: 'Merge it?' }, {}, 'answer'],
-      [{ blocked: true }, { deny: 'no' }, 'answer'],
-      [{ blocked: true }, { isError: true }, 'answer'],
-      [{ blocked: true }, {}, 'aborted'],
-      [{ blocked: true, agentId: 'a1' }, {}, 'answer'],
-    ]
-    for (const [input, answer, reason] of cases) {
+  test('a turn that was not answered, or a subagent turn, does not', async () => {
+    for (const end of [{ reason: 'aborted' }, { reason: 'answer', agentId: 'a1' }]) {
       const app = fakeEngine()
       const fire = wiring()
       await fire(app.$, 'turn.start', {})
-      await fire(app.$, 'tool.call', { tool: WRAP_UP, ...input }, answer)
-      await fire(app.$, 'turn.complete', { reason })
+      await fire(app.$, 'turn.complete', end)
       expect(app.isArmed()).toBe(false)
     }
   })
@@ -188,17 +187,15 @@ describe("the module arming itself at a turn's end", () => {
     const app = fakeEngine({ tokens: SELF_ARM_TOKENS - 1 })
     const fire = wiring()
     await fire(app.$, 'turn.start', {})
-    await fire(app.$, 'tool.call', { tool: WRAP_UP, blocked: true })
     await fire(app.$, 'turn.complete', { reason: 'answer' })
     expect(app.isArmed()).toBe(false)
   })
 
-  test("the skill's own count wins when both ask", async () => {
+  test("the skill's own count wins over the button's", async () => {
     const app = fakeEngine()
     const fire = wiring()
     await fire(app.$, 'turn.start', {})
     await fire(app.$, 'tool.call', { tool: 'ScheduleWakeup', reason: 'keep-alive ping 1 of 1' })
-    await fire(app.$, 'tool.call', { tool: WRAP_UP, blocked: true })
     await fire(app.$, 'turn.complete', { reason: 'answer' })
     await tick(app.$)
     await tick(app.$)

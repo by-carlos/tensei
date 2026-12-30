@@ -9,6 +9,25 @@ Tensei moved to this repository. They are kept here as history, mapped to the
 daikenja release that carried them, and have no tags in this repository.
 `#N` in those entries means `by-carlos/daikenja#N`.
 
+## [Unreleased]
+
+### Added
+
+- **A keep-alive button in the prompt footer.** It shows the setting and, while
+  the pings run, how many went out. Press it to cycle about three hours (the
+  default), about nine hours and off, for that session.
+
+### Changed
+
+- **Every large session is now kept warm for about three hours**, not only one
+  marked as waiting on you: the module arms at the end of each answered turn
+  above 100K tokens, with 2 pings instead of up to 9.
+- **Claude no longer arms the keep-alive by itself through the skill.** The
+  rule that asked it to is gone; `/tensei:keep-alive` still works when you run
+  it.
+- **A question asked in plain text marks the session as waiting.** Claude is
+  told to mark the closing box as blocked, with or without buttons.
+
 ## [0.14.0] - 2026-12-27
 
 ### Added

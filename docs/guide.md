@@ -253,22 +253,15 @@ pull request the work belongs to, or a decision log you already keep.
   sign-ins stay with you.
 - **A fix you would have to repeat next week is treated as a symptom**, and
   it keeps looking for what actually broke.
-- **A long idle wait does not cost a rewrite.** When a turn ends waiting on
-  your answer with work blocked on it and a large conversation (about 100K
-  tokens or more), it keeps the prompt cache warm every 55 minutes, for up to
-  about eight hours, on any model, and asks its question in
-  plain text rather than with buttons. Where your Claude Code loads plugin
-  hooks modules, this runs as a small background request and adds nothing to
-  the conversation; elsewhere it is a ping turn in the session. In the desktop
-  app it also starts by itself when Claude marks the closing box as blocked on
-  your answer. It does this only where the
-  session has a one-hour cache (usually a subscription within plan limits).
-  It does not arm on a turn that ends with a button question, since the open
-  dialog blocks the pings. Pings draw on your plan limits. Your next message
-  stops them. You can also
-  run `/tensei:keep-alive` yourself. Checking the cache needs Python, and if
-  your permission mode asks before commands, allow that script or the pings
-  stall.
+- **A large session stays warm while you are away** (over about 100K tokens,
+  where the hooks module loads and the session has a one-hour cache): about
+  three hours by default, about nine with the footer button, or off. Pings draw
+  on your plan limits, and your next message stops them. `/tensei:keep-alive`
+  does the same for a smaller conversation or where the module does not load;
+  checking the cache there needs Python, and if your permission mode asks
+  before commands, allow that script or the pings stall.
+- **A question it needs answered marks the session as waiting,** including one
+  asked in plain text.
 - **Skills are invoked early,** and late in a large conversation it says so
   in one line first.
 - **Claude API and model questions go to a helper** (`claude-api-reference`),
@@ -305,13 +298,16 @@ and do nothing without it; on Windows they also need Git Bash.
   repository's or your own linter config applies. For YAML with no config,
   yamllint's `relaxed` rules are used, so a long line is not an error.
 - **Idle keep-alive** (`hooks/register.ts`). A hooks module, not a script, so
-  it needs no `jq`. When the keep-alive above arms, the module takes over its
-  pings: it refuses the first scheduled ping, which is expected, and instead
-  sends one short background request every 55 minutes until your next
-  message. It also arms by itself, with no skill, when Claude marks the desktop
-  app's closing box as blocked on you and the conversation holds 100K tokens
-  or more. It stops after 9 requests (about eight hours), when the
-  cache has gone cold, or in a session nobody is watching.
+  it needs no `jq`. At the end of every answered turn on a conversation of
+  100K tokens or more, it sends a short background request after 55 minutes
+  and another after 110, which keeps the cache for about three hours. Your next
+  message stops it. A button in the prompt footer shows it and cycles three
+  settings for that session: **Warm: 3h** (the default), **Warm: 9h** (9
+  requests) and **Warm: off**; while the timer runs it reads, say,
+  **Warm 1/2**. When you run `/tensei:keep-alive` yourself the module takes over
+  its pings: it refuses the first scheduled ping, which is expected. It stops
+  when the cache has gone cold, and never starts in a session nobody is
+  watching or on a five-minute cache.
 - **Usage-limit gate** (`hooks/usage-gate.ts`, in the same hooks module).
   Before a costly launch, it reads your account's five-hour usage window.
   Costly means any workflow, a subagent on Opus at medium effort or higher,

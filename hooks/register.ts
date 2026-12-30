@@ -5,11 +5,10 @@ import type { Register } from 'claude-code'
 import { noteDismiss, noteStart, watchCards } from './detach-cards'
 import {
   KEEP_ALIVE_TAKEOVER,
-  SELF_ARM_TOKENS,
-  armKeepAlive,
-  disarmKeepAlive,
-  isBlockedOnUser,
+  armAtTurnEnd,
+  drawKeepAlive,
   skillPingCount,
+  stopKeepAlive,
 } from './keep-alive'
 import { trimBashResult } from './output-trim'
 import { FAIL_CLOSED, PrivacyCheck, bashOutput, isPersonasPath, judgeWrite, noteBashRead, notePersonasRead } from './privacy-check'
@@ -21,14 +20,14 @@ export const register: Register = on => {
   // The keep-alive skill's ping count, set when it asks for its first ping
   // this turn; the turn's end arms the module's own timer in its place.
   let pings: number | null = null
-  // Whether the app's closing box marked this turn as blocked on the user.
-  let isBlocked = false
   const gate = new UsageGate()
   const deferral = new ToolDeferral()
   const privacy = new PrivacyCheck()
 
   // Decide the conversation's tool deferral before its first request.
   on('session.start', async ($, e, next) => {
+    // A reload drops the timer; the button must not still show it.
+    await stopKeepAlive($)
     await keptFamilies($, deferral)
     // A card proposed before a restart or reload is still awaited.
     await watchCards($)
@@ -51,9 +50,8 @@ export const register: Register = on => {
 
   on('turn.start', async ($, e, next) => {
     if (e.agentId === undefined) {
-      disarmKeepAlive()
+      await stopKeepAlive($)
       pings = null
-      isBlocked = false
       gate.startTurn()
     }
 
@@ -98,16 +96,6 @@ export const register: Register = on => {
 
     return { deny: KEEP_ALIVE_TAKEOVER }
   })
-
-  // A turn the closing box marks as blocked on the user keeps its cache warm.
-  on('tool.call', { tool: 'mcp__ccd_turn__wrap_up' }, async ($, e, next) => {
-    const result = await next(e)
-    if (e.agentId === undefined && typeof result.deny !== 'string' && result.isError !== true) {
-      isBlocked = isBlockedOnUser(e as { blocked?: unknown })
-    }
-
-    return result
-  }).catch(($, e, next) => next(e))
 
   // Card sessions are moved to top level (detach-cards.ts).
   on('tool.call', { tool: 'mcp__ccd_session__start_session' }, async ($, e, next) => {
@@ -157,6 +145,9 @@ export const register: Register = on => {
 
   on('ui.render', { component: 'AbovePrompt' }, drawTerminalBanner)
 
+  // The keep-alive's setting and count, as a button in the prompt footer.
+  on('ui.render', { component: 'SessionMode' }, drawKeepAlive).catch(($, e, next) => next(e))
+
   // A read of the personas file, by any loop, marks the conversation.
   on('tool.call', { tool: 'Read' }, async ($, e, next) => {
     if (isPersonasPath(e.file_path)) await notePersonasRead($, privacy)
@@ -184,13 +175,8 @@ export const register: Register = on => {
     await recordCalls($, deferral)
     if (e.agentId === undefined) {
       gate.completeTurn()
-      if (pings !== null) {
-        await armKeepAlive($, { pings })
-      } else if (isBlocked && e.reason === 'answer') {
-        await armKeepAlive($, { minTokens: SELF_ARM_TOKENS })
-      }
+      await armAtTurnEnd($, { skillPings: pings, reason: e.reason })
       pings = null
-      isBlocked = false
     }
 
     return result

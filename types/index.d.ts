@@ -9,8 +9,17 @@ export type TerminalTab = {
   hidden: string | null
 }
 
+/** The footer button's setting: two pings, nine, or none. */
+export type KeepAliveMode = 'normal' | 'long' | 'off'
+
+export type KeepAliveView = {
+  mode: KeepAliveMode
+  /** The pings sent and allowed while the module's timer runs, else null. */
+  timer: { sent: number; of: number } | null
+}
+
 declare module 'claude-code' {
   interface PluginState {
-    tensei: { terminalTabs: TerminalTab[] }
+    tensei: { terminalTabs: TerminalTab[]; keepAlive: KeepAliveView }
   }
 }
